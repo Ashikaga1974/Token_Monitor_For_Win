@@ -1,0 +1,22 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Light scheme (matches the Windows light mode). Signal and accent colors (traffic light, chart line)
+         stay the same as in the dark scheme on purpose and are not defined here. -->
+    <SolidColorBrush x:Key="TextPrimary" Color="#1C1C21" />
+    <SolidColorBrush x:Key="TextSecondary" Color="#5E5E68" />
+    <SolidColorBrush x:Key="TrackBrush" Color="#D5D5DC" />
+    <SolidColorBrush x:Key="CardBackground" Color="#F2F4F5F7" />
+    <SolidColorBrush x:Key="ChartBackground" Color="#ECEDF0" />
+    <SolidColorBrush x:Key="CardBorder" Color="#C9C9D1" />
+    <SolidColorBrush x:Key="ControlBackground" Color="#E2E2E8" />
+    <SolidColorBrush x:Key="AccentHighlight" Color="#605AC8FA" />
+    <!-- Accent color for active controls (e.g. pin), same as in VSCode Workspace Switcher -->
+    <SolidColorBrush x:Key="Accent" Color="#1E86D6" />
+    <!-- Overlay scrollbar in the settings dialog, same as in VSCode Workspace Switcher -->
+    <SolidColorBrush x:Key="ScrollThumb" Color="#55000000" />
+    <SolidColorBrush x:Key="ScrollThumbHover" Color="#99000000" />
+    <!-- A light card blends into a light desktop -> visible border -->
+    <SolidColorBrush x:Key="WindowBorder" Color="#B5B5BE" />
+
+</ResourceDictionary>

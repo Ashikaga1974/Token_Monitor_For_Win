@@ -1,0 +1,36 @@
+## .NET / Visual Studio
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+## Build-Ergebnisse
+[Dd]ebug/
+[Rr]elease/
+artifacts/
+
+## Rider / VS Code
+.idea/
+.vscode/
+
+## Test-/Coverage-Artefakte
+TestResults/
+*.trx
+coverage*.json
+
+## Admin
+_Admin/
+
+## Claude
+.claude/
+
+## Agents
+AGENTS.md
+
+## Git
+.gitignore
+
+## Publish- und Setup-Artefakte
+publish/
+installer/Output/

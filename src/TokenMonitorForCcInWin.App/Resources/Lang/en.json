@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "culture": "en",
+    "name": "English",
+    "author": "Token Monitor for CC in Win",
+    "appVersion": "1.0.0"
+  },
+  "strings": {
+    "App.Title": "Token Monitor for CC in Win",
+
+    "Tray.Show": "Show",
+    "Tray.Settings": "Settings…",
+    "Tray.Exit": "Exit",
+    "Tray.Tooltip.None": "Token Monitor for CC in Win – no active instance",
+    "Tray.Tooltip.One": "Token Monitor for CC in Win – 1 instance active",
+    "Tray.Tooltip.Many": "Token Monitor for CC in Win – {0} instances active",
+    "Tray.Tooltip.Usage": "{0} {1} · {2} {3}",
+
+    "Main.Tooltip.OpenSettings": "Open settings",
+    "Main.Tooltip.Pin": "Keep window pinned (do not hide at the edge)",
+    "Main.Tooltip.ShowInfo": "Show info",
+
+    "About.Title": "About",
+    "About.Version": "Version",
+    "About.Manufacturer": "Manufacturer",
+    "About.Website": "Website",
+
+    "Status.Starting": "Starting …",
+    "Status.NoToken": "No token found",
+    "Status.InvalidToken": "Invalid token",
+    "Status.RateLimit": "Rate limit {0}s",
+    "Status.Active": "active",
+    "Status.Inactive": "inactive",
+    "Status.LastUpdated": "As of {0}",
+
+    "Sessions.One": "1 instance",
+    "Sessions.Many": "{0} instances",
+
+    "Limit.Session.Title": "Session",
+    "Limit.Weekly.Title": "Week",
+    "Limit.WeeklySonnet.Title": "Week (Sonnet)",
+
+    "Common.NoValue": "–",
+    "Chart.StartLabel": "Start",
+    "Chart.ResetLabel": "Reset",
+
+    "Alarm.Critical.WithEta": "Limit reached in {0} · reset only in {1}",
+    "Alarm.Critical.NoEta": "Limit will be reached before reset",
+    "Alarm.Warn.WithEta": "Pace over budget · limit in {0}",
+    "Alarm.Warn.NoEta": "Pace over budget",
+
+    "Detail.Inactive": "inactive",
+    "Detail.Burn": "Burn {0:0.#}%/h",
+    "Detail.BurnEta": "{0} · ETA {1}",
+
+    "Reset.Today": "at {0}",
+    "Reset.OtherDay": "on {0}",
+    "Reset.Frame": "Reset {0} (in {1})",
+    "Reset.TimeFormat": "HH:mm",
+    "Reset.DateFormat": "ddd MM/dd HH:mm",
+
+    "Duration.Days": "{0}d",
+    "Duration.DaysHours": "{0}d {1}h",
+    "Duration.Hours": "{0}h",
+    "Duration.HoursMinutes": "{0}h {1}m",
+    "Duration.Minutes": "{0}m",
+
+    "Threshold.Label": "{0} %",
+
+    "Dialog.Ok": "OK",
+    "Dialog.Cancel": "Cancel",
+    "Dialog.Language.TemplatePrompt": "Language code (e.g. fr)",
+    "Dialog.Reset.Message": "Reset all settings and the window position to defaults?",
+    "Dialog.Autostart.Failed": "Autostart could not be changed: {0}",
+
+    "Notification.ThresholdReached": "{0}: {1:0.#} % reached (threshold {2} %)",
+
+    "Settings.Title": "Settings",
+    "Settings.Theme": "Appearance",
+    "Settings.Theme.Hint": "Color scheme of the interface – light, dark or following the Windows mode.",
+    "Settings.Language": "Language",
+    "Settings.Language.Hint": "Interface language; your own catalogs in the language folder appear automatically.",
+    "Settings.Language.OpenFolder": "Open language folder",
+    "Settings.Language.NewFromTemplate": "New language from template",
+    "Settings.Language.Reload": "Reload",
+    "Settings.Language.Completeness": "{0}% translated",
+    "Settings.RefreshInterval": "Refresh",
+    "Settings.RefreshInterval.Hint": "Interval in which the usage is re-evaluated. The API itself is queried at most every 3 minutes.",
+    "Settings.SecondsSuffix": " s",
+    "Settings.Opacity": "Opacity",
+    "Settings.Opacity.Hint": "Transparency of the widget (30–100 %).",
+    "Settings.Notifications": "Notifications",
+    "Settings.Notifications.Enabled": "Enabled",
+    "Settings.Notifications.Hint": "Shows a tray notification when session or weekly usage crosses one of the selected thresholds.",
+    "Settings.Autostart": "Start with Windows",
+    "Settings.Autostart.Hint": "Starts the app automatically when you sign in to Windows.",
+    "Settings.Topmost": "Always on top",
+    "Settings.Topmost.Hint": "Keeps the widget above all other windows.",
+    "Settings.AutoHide": "Hide at screen edge",
+    "Settings.AutoHide.Hint": "Hides the widget at the right screen edge; it slides out when the mouse touches the edge.",
+    "Settings.SaveAndClose": "Save and close",
+    "Settings.Reset": "Reset",
+    "Settings.Reset.Hint": "Resets all settings and the window position.",
+
+    "Theme.System": "System (Windows)",
+    "Theme.Light": "Light",
+    "Theme.Dark": "Dark"
+  }
+}

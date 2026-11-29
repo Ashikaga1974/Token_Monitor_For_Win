@@ -1,0 +1,55 @@
+name: Release
+
+# Builds the app and publishes a GitHub release whenever a v* tag is pushed.
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    # WPF (net8.0-windows) only builds on Windows.
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Run tests
+        run: dotnet test tests/TokenMonitorForCcInWin.Tests/TokenMonitorForCcInWin.Tests.csproj -c Release
+
+      # Same settings as the build workflow: self-contained single file, no .NET runtime needed.
+      - name: Publish
+        run: >
+          dotnet publish src/TokenMonitorForCcInWin.App/TokenMonitorForCcInWin.App.csproj
+          -c Release
+          -r win-x64
+          --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -o publish
+
+      - name: Package ZIP
+        shell: pwsh
+        run: |
+          $zip = "TokenMonitorForCcInWin-${{ github.ref_name }}-win-x64.zip"
+          Compress-Archive -Path publish/* -DestinationPath $zip
+          "ZIP=$zip" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Create GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "${{ github.ref_name }}"
+          "$env:ZIP"
+          --title "${{ github.ref_name }}"
+          --generate-notes
