@@ -1,0 +1,21 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Dark scheme (the widget's original, unchanged colors) -->
+    <SolidColorBrush x:Key="TextPrimary" Color="#F2F2F5" />
+    <SolidColorBrush x:Key="TextSecondary" Color="#9A9AA6" />
+    <SolidColorBrush x:Key="TrackBrush" Color="#2E2E38" />
+    <SolidColorBrush x:Key="CardBackground" Color="#EE1E1E24" />
+    <SolidColorBrush x:Key="ChartBackground" Color="#16161C" />
+    <SolidColorBrush x:Key="CardBorder" Color="#3A3A44" />
+    <SolidColorBrush x:Key="ControlBackground" Color="#2E2E38" />
+    <SolidColorBrush x:Key="AccentHighlight" Color="#3A5AC8FA" />
+    <!-- Accent color for active controls (e.g. pin), same as in VSCode Workspace Switcher -->
+    <SolidColorBrush x:Key="Accent" Color="#2EA3F2" />
+    <!-- Overlay scrollbar in the settings dialog, same as in VSCode Workspace Switcher -->
+    <SolidColorBrush x:Key="ScrollThumb" Color="#55FFFFFF" />
+    <SolidColorBrush x:Key="ScrollThumbHover" Color="#99FFFFFF" />
+    <!-- Dark scheme needs no outer border (the card stands out from the desktop) -> transparent -->
+    <SolidColorBrush x:Key="WindowBorder" Color="#00000000" />
+
+</ResourceDictionary>

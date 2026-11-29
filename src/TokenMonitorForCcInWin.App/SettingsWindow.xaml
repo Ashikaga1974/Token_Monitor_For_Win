@@ -1,0 +1,309 @@
+<Window x:Class="TokenMonitorForCcInWin.App.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:loc="clr-namespace:TokenMonitorForCcInWin.App.Localization"
+        mc:Ignorable="d"
+        Title="{loc:T Settings.Title}"
+        Width="300" SizeToContent="Height" MaxHeight="600"
+        WindowStyle="None" ResizeMode="NoResize"
+        AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" Topmost="True"
+        WindowStartupLocation="Manual">
+
+    <Window.Resources>
+        <!-- Label of a settings block -->
+        <Style x:Key="SectionLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+        </Style>
+
+        <!-- Explanatory line below a setting's control (like in the VSCode Workspace Switcher) -->
+        <Style x:Key="HintLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,0,0,12" />
+        </Style>
+
+        <!-- CheckBox like in the VSCode Workspace Switcher: rounded box, accent fill and check mark when checked -->
+        <Style x:Key="OptionCheckBox" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal" Background="Transparent">
+                            <Border x:Name="Box" Width="16" Height="16" CornerRadius="4"
+                                    VerticalAlignment="Center"
+                                    Background="{DynamicResource ControlBackground}"
+                                    BorderBrush="{DynamicResource CardBorder}" BorderThickness="1">
+                                <Path x:Name="Check" Stretch="Uniform" Margin="3"
+                                      Data="M 0 5 L 4 9 L 11 0" StrokeThickness="2"
+                                      Stroke="White" Visibility="Collapsed"
+                                      SnapsToDevicePixels="True" />
+                            </Border>
+                            <ContentPresenter Margin="8,0,0,0" VerticalAlignment="Center"
+                                              RecognizesAccessKey="True" />
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="{DynamicResource Accent}" />
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Accent}" />
+                                <Setter TargetName="Check" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Accent}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ActionButton" TargetType="Button">
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="Margin" Value="0,0,6,6" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Background" Value="{DynamicResource ControlBackground}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+
+        <!-- ===================== Overlay scrollbar (like in the VSCode Workspace Switcher) =====================
+             Narrow, rounded bar in VS Code style. It sits on top of the content and fades in on hover. -->
+        <Style x:Key="OverlayScrollThumb" TargetType="Thumb">
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="IsTabStop" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Thumb">
+                        <Border x:Name="ThumbBorder" CornerRadius="3" Margin="2,0"
+                                Background="{DynamicResource ScrollThumb}" SnapsToDevicePixels="True" />
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ThumbBorder" Property="Background"
+                                        Value="{DynamicResource ScrollThumbHover}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="OverlayScrollBar" TargetType="ScrollBar">
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="SnapsToDevicePixels" Value="True" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Width" Value="8" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Grid Background="Transparent">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.Thumb>
+                                    <Thumb Style="{StaticResource OverlayScrollThumb}" />
+                                </Track.Thumb>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="ScrollBar.PageDownCommand"
+                                                  Opacity="0" Focusable="False" />
+                                </Track.IncreaseRepeatButton>
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="ScrollBar.PageUpCommand"
+                                                  Opacity="0" Focusable="False" />
+                                </Track.DecreaseRepeatButton>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="OverlayScrollViewer" TargetType="ScrollViewer">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollViewer">
+                        <Grid>
+                            <ScrollContentPresenter x:Name="PART_ScrollContentPresenter"
+                                                    Content="{TemplateBinding Content}"
+                                                    ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                    Margin="{TemplateBinding Padding}"
+                                                    CanContentScroll="{TemplateBinding CanContentScroll}" />
+                            <ScrollBar x:Name="PART_VerticalScrollBar" Orientation="Vertical"
+                                       Style="{StaticResource OverlayScrollBar}"
+                                       HorizontalAlignment="Right"
+                                       Opacity="0" Cursor="Arrow"
+                                       Value="{TemplateBinding VerticalOffset}"
+                                       Maximum="{TemplateBinding ScrollableHeight}"
+                                       ViewportSize="{TemplateBinding ViewportHeight}"
+                                       Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="PART_VerticalScrollBar"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             To="1" Duration="0:0:0.15" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="PART_VerticalScrollBar"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             To="0" Duration="0:0:0.35" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Border CornerRadius="12" Background="{DynamicResource CardBackground}"
+            BorderBrush="{DynamicResource WindowBorder}" BorderThickness="1"
+            Padding="14,12">
+        <!-- Header and actions stay fixed, only the settings area between them scrolls (MaxHeight) -->
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <Grid Grid.Row="0" Margin="0,0,0,12">
+                <TextBlock Text="{loc:T Settings.Title}" FontSize="13" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
+                <Button Content="&#x2715;" HorizontalAlignment="Right" Click="OnClose"
+                        Width="18" Height="18" Padding="0" Cursor="Hand"
+                        Background="Transparent" BorderThickness="0"
+                        Foreground="{DynamicResource TextSecondary}" FontSize="11" />
+            </Grid>
+
+            <ScrollViewer Grid.Row="1" Style="{StaticResource OverlayScrollViewer}"
+                          VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <!-- Right margin so the overlay scrollbar does not cover any controls when it fades in -->
+            <StackPanel Margin="0,0,10,0">
+
+            <!-- Language: built-in and custom catalogs. Changes take effect right away -->
+            <TextBlock Text="{loc:T Settings.Language}" Style="{StaticResource SectionLabel}" />
+            <TextBlock Text="{loc:T Settings.Language.Hint}" Style="{StaticResource HintLabel}" Margin="0,0,0,6" />
+            <ComboBox ItemsSource="{Binding LanguageOptions}"
+                      SelectedValuePath="Culture" SelectedValue="{Binding SelectedLanguage}"
+                      FontSize="12" Margin="0,0,0,4">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding DisplayName}" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock Text="{Binding LanguageCompleteness}" FontSize="10" Margin="0,0,0,6"
+                       Foreground="{DynamicResource TextSecondary}" />
+            <WrapPanel Margin="0,0,0,12">
+                <Button Content="{loc:T Settings.Language.OpenFolder}" Click="OnOpenLanguageFolder"
+                        Style="{StaticResource ActionButton}" />
+                <Button Content="{loc:T Settings.Language.NewFromTemplate}" Click="OnCreateLanguageTemplate"
+                        Style="{StaticResource ActionButton}" />
+                <Button Content="{loc:T Settings.Language.Reload}" Click="OnReloadLanguages"
+                        Style="{StaticResource ActionButton}" Margin="0,0,0,6" />
+            </WrapPanel>
+
+            <!-- Theme -->
+            <TextBlock Text="{loc:T Settings.Theme}" Style="{StaticResource SectionLabel}" />
+            <TextBlock Text="{loc:T Settings.Theme.Hint}" Style="{StaticResource HintLabel}" Margin="0,0,0,6" />
+            <ComboBox ItemsSource="{Binding ThemeOptions}" DisplayMemberPath="Label"
+                      SelectedValuePath="Value" SelectedValue="{Binding SelectedTheme}"
+                      FontSize="12" Margin="0,0,0,12" />
+
+            <!-- Refresh interval -->
+            <Grid Margin="0,2,0,2">
+                <TextBlock Text="{loc:T Settings.RefreshInterval}" Style="{StaticResource SectionLabel}" />
+                <TextBlock HorizontalAlignment="Right" Foreground="{DynamicResource TextSecondary}" FontSize="12">
+                    <Run Text="{Binding UpdateIntervalSeconds}" /><Run Text="{loc:T Settings.SecondsSuffix}" />
+                </TextBlock>
+                <Slider VerticalAlignment="Bottom" Margin="0,18,0,0"
+                        Minimum="15" Maximum="300" TickFrequency="5" IsSnapToTickEnabled="True"
+                        Value="{Binding UpdateIntervalSeconds}" />
+            </Grid>
+            <TextBlock Text="{loc:T Settings.RefreshInterval.Hint}" Style="{StaticResource HintLabel}" />
+
+            <!-- Opacity -->
+            <Grid Margin="0,2,0,2">
+                <TextBlock Text="{loc:T Settings.Opacity}" Style="{StaticResource SectionLabel}" />
+                <TextBlock Text="{Binding Opacity, StringFormat={}{0:P0}}" HorizontalAlignment="Right"
+                           Foreground="{DynamicResource TextSecondary}" FontSize="12" />
+                <Slider VerticalAlignment="Bottom" Margin="0,18,0,0"
+                        Minimum="0.3" Maximum="1.0" TickFrequency="0.05" IsSnapToTickEnabled="True"
+                        Value="{Binding Opacity}" />
+            </Grid>
+            <TextBlock Text="{loc:T Settings.Opacity.Hint}" Style="{StaticResource HintLabel}" />
+
+            <!-- Notifications -->
+            <TextBlock Text="{loc:T Settings.Notifications}" Style="{StaticResource SectionLabel}" />
+            <CheckBox Content="{loc:T Settings.Notifications.Enabled}" IsChecked="{Binding NotificationsEnabled}"
+                      Style="{StaticResource OptionCheckBox}" />
+            <ItemsControl ItemsSource="{Binding Thresholds}" Margin="14,0,0,0">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <CheckBox Content="{Binding Label}" IsChecked="{Binding IsActive}"
+                                  Style="{StaticResource OptionCheckBox}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{loc:T Settings.Notifications.Hint}" Style="{StaticResource HintLabel}" />
+
+            <!-- Toggles -->
+            <CheckBox Content="{loc:T Settings.Autostart}" IsChecked="{Binding Autostart}"
+                      Style="{StaticResource OptionCheckBox}" />
+            <TextBlock Text="{loc:T Settings.Autostart.Hint}" Style="{StaticResource HintLabel}" />
+            <CheckBox Content="{loc:T Settings.Topmost}" IsChecked="{Binding Topmost}"
+                      Style="{StaticResource OptionCheckBox}" />
+            <TextBlock Text="{loc:T Settings.Topmost.Hint}" Style="{StaticResource HintLabel}" />
+            <CheckBox Content="{loc:T Settings.AutoHide}" IsChecked="{Binding AutoHide}"
+                      Style="{StaticResource OptionCheckBox}" />
+            <TextBlock Text="{loc:T Settings.AutoHide.Hint}" Style="{StaticResource HintLabel}" Margin="0" />
+            </StackPanel>
+            </ScrollViewer>
+
+            <!-- Actions (fixed below the scroll area) -->
+            <Grid Grid.Row="2" Margin="0,14,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Save and close (changes are applied and saved right away anyway) -->
+                <Button Grid.Column="0" Content="{loc:T Settings.SaveAndClose}" Click="OnSaveAndClose"
+                        Padding="8,7" Cursor="Hand" FontSize="12" FontWeight="SemiBold"
+                        HorizontalAlignment="Stretch"
+                        Background="{DynamicResource AccentHighlight}"
+                        Foreground="{DynamicResource TextPrimary}" BorderThickness="0" />
+
+                <!-- Reset -->
+                <Button Grid.Column="2" Content="{loc:T Settings.Reset}" Command="{Binding ResetCommand}"
+                        ToolTip="{loc:T Settings.Reset.Hint}"
+                        Padding="10,7" Cursor="Hand" FontSize="12"
+                        Background="{DynamicResource ControlBackground}"
+                        Foreground="{DynamicResource TextPrimary}" BorderThickness="0" />
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

@@ -1,0 +1,42 @@
+name: Build Windows App
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Run Tests
+        run: dotnet test tests/TokenMonitorForCcInWin.Tests/TokenMonitorForCcInWin.Tests.csproj -c Release --verbosity normal
+
+      - name: Publish Windows App
+        run: >
+          dotnet publish src/TokenMonitorForCcInWin.App/TokenMonitorForCcInWin.App.csproj
+          -c Release
+          -r win-x64
+          --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -o ./publish
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TokenMonitorForCcInWin-Win-x64
+          path: ./publish/
+          # Each self-contained build is fairly large. Keep them only briefly so the artifact quota does not fill up.
+          retention-days: 7

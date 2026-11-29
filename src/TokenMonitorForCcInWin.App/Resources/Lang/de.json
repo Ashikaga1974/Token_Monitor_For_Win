@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "culture": "de",
+    "name": "Deutsch",
+    "author": "Token Monitor for CC in Win",
+    "appVersion": "1.0.0"
+  },
+  "strings": {
+    "App.Title": "Token Monitor for CC in Win",
+
+    "Tray.Show": "Anzeigen",
+    "Tray.Settings": "Einstellungen…",
+    "Tray.Exit": "Beenden",
+    "Tray.Tooltip.None": "Token Monitor for CC in Win – keine aktive Instanz",
+    "Tray.Tooltip.One": "Token Monitor for CC in Win – 1 Instanz aktiv",
+    "Tray.Tooltip.Many": "Token Monitor for CC in Win – {0} Instanzen aktiv",
+    "Tray.Tooltip.Usage": "{0} {1} · {2} {3}",
+
+    "Main.Tooltip.OpenSettings": "Einstellungen öffnen",
+    "Main.Tooltip.Pin": "Fenster angepinnt halten (nicht am Rand ausblenden)",
+    "Main.Tooltip.ShowInfo": "Info anzeigen",
+
+    "About.Title": "Info",
+    "About.Version": "Version",
+    "About.Manufacturer": "Hersteller",
+    "About.Website": "Webseite",
+
+    "Status.Starting": "Starte …",
+    "Status.NoToken": "Kein Token gefunden",
+    "Status.InvalidToken": "Token ungültig",
+    "Status.RateLimit": "Rate-Limit {0}s",
+    "Status.Active": "aktiv",
+    "Status.Inactive": "inaktiv",
+    "Status.LastUpdated": "Stand {0}",
+
+    "Sessions.One": "1 Instanz",
+    "Sessions.Many": "{0} Instanzen",
+
+    "Limit.Session.Title": "Session",
+    "Limit.Weekly.Title": "Woche",
+    "Limit.WeeklySonnet.Title": "Woche (Sonnet)",
+
+    "Common.NoValue": "–",
+    "Chart.StartLabel": "Start",
+    "Chart.ResetLabel": "Reset",
+
+    "Alarm.Critical.WithEta": "Limit in {0} erreicht · Reset erst in {1}",
+    "Alarm.Critical.NoEta": "Limit wird vor dem Reset erreicht",
+    "Alarm.Warn.WithEta": "Tempo über Budget · Limit in {0}",
+    "Alarm.Warn.NoEta": "Tempo über Budget",
+
+    "Detail.Inactive": "inaktiv",
+    "Detail.Burn": "Burn {0:0.#}%/h",
+    "Detail.BurnEta": "{0} · ETA {1}",
+
+    "Reset.Today": "um {0} Uhr",
+    "Reset.OtherDay": "am {0} Uhr",
+    "Reset.Frame": "Reset {0} (in {1})",
+    "Reset.TimeFormat": "HH:mm",
+    "Reset.DateFormat": "ddd dd.MM. HH:mm",
+
+    "Duration.Days": "{0}d",
+    "Duration.DaysHours": "{0}d {1}h",
+    "Duration.Hours": "{0}h",
+    "Duration.HoursMinutes": "{0}h {1}m",
+    "Duration.Minutes": "{0}m",
+
+    "Threshold.Label": "{0} %",
+
+    "Dialog.Ok": "OK",
+    "Dialog.Cancel": "Abbrechen",
+    "Dialog.Language.TemplatePrompt": "Sprachkürzel (z. B. fr)",
+    "Dialog.Reset.Message": "Alle Einstellungen und die Fensterposition auf Standard zurücksetzen?",
+    "Dialog.Autostart.Failed": "Autostart konnte nicht geändert werden: {0}",
+
+    "Notification.ThresholdReached": "{0}: {1:0.#} % erreicht (Schwelle {2} %)",
+
+    "Settings.Title": "Einstellungen",
+    "Settings.Theme": "Design",
+    "Settings.Theme.Hint": "Farbschema der Oberfläche – hell, dunkel oder dem Windows-Modus folgend.",
+    "Settings.Language": "Sprache",
+    "Settings.Language.Hint": "Sprache der Oberfläche; eigene Kataloge im Sprachordner erscheinen automatisch.",
+    "Settings.Language.OpenFolder": "Sprachordner öffnen",
+    "Settings.Language.NewFromTemplate": "Neue Sprache aus Vorlage",
+    "Settings.Language.Reload": "Neu laden",
+    "Settings.Language.Completeness": "{0}% übersetzt",
+    "Settings.RefreshInterval": "Aktualisierung",
+    "Settings.RefreshInterval.Hint": "Intervall, in dem der Verbrauch neu ausgewertet wird. Die API selbst wird höchstens alle 3 Minuten abgefragt.",
+    "Settings.SecondsSuffix": " s",
+    "Settings.Opacity": "Deckkraft",
+    "Settings.Opacity.Hint": "Transparenz des Widgets (30–100 %).",
+    "Settings.Notifications": "Benachrichtigungen",
+    "Settings.Notifications.Enabled": "Aktiviert",
+    "Settings.Notifications.Hint": "Zeigt eine Tray-Meldung, sobald Session- oder Wochenverbrauch eine der gewählten Schwellen überschreitet.",
+    "Settings.Autostart": "Mit Windows starten",
+    "Settings.Autostart.Hint": "Startet die App automatisch bei der Windows-Anmeldung.",
+    "Settings.Topmost": "Immer im Vordergrund",
+    "Settings.Topmost.Hint": "Hält das Widget über allen anderen Fenstern.",
+    "Settings.AutoHide": "Am Rand ausblenden",
+    "Settings.AutoHide.Hint": "Versteckt das Widget am rechten Bildschirmrand; es fährt bei Mauskontakt heraus.",
+    "Settings.SaveAndClose": "Speichern und schließen",
+    "Settings.Reset": "Zurücksetzen",
+    "Settings.Reset.Hint": "Setzt alle Einstellungen und die Fensterposition zurück.",
+
+    "Theme.System": "System (Windows)",
+    "Theme.Light": "Hell",
+    "Theme.Dark": "Dunkel"
+  }
+}

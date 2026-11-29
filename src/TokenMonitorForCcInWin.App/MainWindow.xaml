@@ -1,0 +1,306 @@
+<Window x:Class="TokenMonitorForCcInWin.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:TokenMonitorForCcInWin.App"
+        xmlns:ctrl="clr-namespace:TokenMonitorForCcInWin.App.Controls"
+        xmlns:loc="clr-namespace:TokenMonitorForCcInWin.App.Localization"
+        mc:Ignorable="d"
+        Title="{loc:T App.Title}"
+        Width="260" SizeToContent="Height"
+        WindowStyle="None" ResizeMode="NoResize"
+        AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+
+        <!-- Color values (TextPrimary/Secondary, TrackBrush, CardBackground etc.) come from the
+             active theme dictionary (Themes/Dark.xaml or Light.xaml) via DynamicResource. -->
+
+        <!-- Slim progress bar with a colored fill per limit -->
+        <Style x:Key="LimitBar" TargetType="ProgressBar">
+            <Setter Property="Minimum" Value="0" />
+            <Setter Property="Maximum" Value="100" />
+            <Setter Property="Height" Value="8" />
+            <Setter Property="Background" Value="{DynamicResource TrackBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Grid>
+                            <Border x:Name="PART_Track" CornerRadius="4" Background="{TemplateBinding Background}" />
+                            <Border x:Name="PART_Indicator" CornerRadius="4" HorizontalAlignment="Left"
+                                    Background="{Binding BarBrush}" />
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Timeframe switcher (7h/24h/7d), highlighted via a DataTrigger per button -->
+        <Style x:Key="TimeframeButtonBase" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+            <Setter Property="FontSize" Value="9" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Margin" Value="3,0,0,0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" CornerRadius="4" Background="{TemplateBinding Background}"
+                                BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" Padding="6,1">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              TextElement.Foreground="{TemplateBinding Foreground}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Timeframe7h" TargetType="Button" BasedOn="{StaticResource TimeframeButtonBase}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Weekly.SelectedTimeframe}" Value="7h">
+                    <Setter Property="Background" Value="{DynamicResource AccentHighlight}" />
+                    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="Timeframe24h" TargetType="Button" BasedOn="{StaticResource TimeframeButtonBase}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Weekly.SelectedTimeframe}" Value="24h">
+                    <Setter Property="Background" Value="{DynamicResource AccentHighlight}" />
+                    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="Timeframe7d" TargetType="Button" BasedOn="{StaticResource TimeframeButtonBase}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Weekly.SelectedTimeframe}" Value="7d">
+                    <Setter Property="Background" Value="{DynamicResource AccentHighlight}" />
+                    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="Timeframe1M" TargetType="Button" BasedOn="{StaticResource TimeframeButtonBase}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Weekly.SelectedTimeframe}" Value="1M">
+                    <Setter Property="Background" Value="{DynamicResource AccentHighlight}" />
+                    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Border x:Name="RootCard" CornerRadius="12" Background="{DynamicResource CardBackground}"
+            BorderBrush="{DynamicResource WindowBorder}" BorderThickness="1"
+            MouseLeftButtonDown="OnDragWindow" Padding="14,12">
+        <StackPanel>
+
+            <!-- Header with two rows: row 1 has status dot + title + close button,
+                 row 2 has version and active session count. This way the longer title or the
+                 session text no longer collides with the close button. -->
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Ellipse Grid.Row="0" Grid.Column="0" Width="8" Height="8" VerticalAlignment="Center" Margin="0,0,7,0">
+                    <Ellipse.Style>
+                        <Style TargetType="Ellipse">
+                            <Setter Property="Fill" Value="#5A5A66" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                    <Setter Property="Fill" Value="#3DD68C" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Ellipse.Style>
+                </Ellipse>
+                <TextBlock Grid.Row="0" Grid.Column="1" Text="{loc:T App.Title}" FontSize="12" FontWeight="SemiBold"
+                           TextTrimming="CharacterEllipsis" ToolTip="{loc:T App.Title}"
+                           Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
+                <StackPanel Grid.Row="0" Grid.Column="2" Orientation="Horizontal"
+                            HorizontalAlignment="Right" VerticalAlignment="Top" Margin="4,0,0,0">
+                    <!-- Pin: keeps the widget pinned (no hiding at the screen edge) without going through
+                         the settings. Pinned = auto-hide off. -->
+                    <ToggleButton x:Name="PinButton" Click="OnTogglePin"
+                                  Width="18" Height="18" Padding="0" Margin="0,0,2,0" Cursor="Hand"
+                                  ToolTip="{loc:T Main.Tooltip.Pin}">
+                        <ToggleButton.Template>
+                            <ControlTemplate TargetType="ToggleButton">
+                                <Border Background="Transparent">
+                                    <!-- Not pinned: tilted pin, gray. Pinned: upright pin, accent color.
+                                         Both from Segoe MDL2 Assets (consistent grid). -->
+                                    <TextBlock x:Name="PinGlyph" Text="&#xE718;"
+                                               FontFamily="Segoe MDL2 Assets" FontSize="11"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource TextSecondary}" />
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsChecked" Value="True">
+                                        <Setter TargetName="PinGlyph" Property="Text" Value="&#xE840;" />
+                                        <Setter TargetName="PinGlyph" Property="Foreground"
+                                                Value="{DynamicResource Accent}" />
+                                    </Trigger>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="PinGlyph" Property="Foreground"
+                                                Value="{DynamicResource TextPrimary}" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </ToggleButton.Template>
+                    </ToggleButton>
+                    <!-- Gear: opens the settings directly from the widget (Segoe MDL2 Assets) -->
+                    <Button Content="&#xE713;" Click="OnSettings"
+                            FontFamily="Segoe MDL2 Assets"
+                            Width="18" Height="18" Padding="0" Margin="0,0,2,0" Cursor="Hand"
+                            Background="Transparent" BorderThickness="0"
+                            Foreground="{DynamicResource TextSecondary}" FontSize="11"
+                            ToolTip="{loc:T Main.Tooltip.OpenSettings}" />
+                    <Button Content="&#x2715;" Click="OnClose"
+                            Width="18" Height="18" Padding="0" Cursor="Hand"
+                            Background="Transparent" BorderThickness="0"
+                            Foreground="{DynamicResource TextSecondary}" FontSize="11" />
+                </StackPanel>
+                <!-- Row 2: version (clickable -> About dialog, like in the Workspace Switcher) + instance count -->
+                <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,1,0,0">
+                    <TextBlock Text="{Binding AppVersion}" FontSize="10"
+                               Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"
+                               Cursor="Hand" ToolTip="{loc:T Main.Tooltip.ShowInfo}"
+                               MouseLeftButtonDown="OnVersionClick" />
+                    <TextBlock Text="{Binding ActiveSessionText}" FontSize="10" Margin="8,0,0,0"
+                               Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Model as a chip: rounded area, only as wide as the text -->
+            <Border Background="{DynamicResource ControlBackground}" BorderBrush="{DynamicResource CardBorder}"
+                    BorderThickness="1" CornerRadius="8" Padding="7,2" HorizontalAlignment="Left"
+                    Margin="0,2,0,6">
+                <TextBlock Text="{Binding ModelName}" FontSize="10"
+                           Foreground="{DynamicResource TextSecondary}" />
+            </Border>
+
+            <!-- Session -->
+            <Grid Margin="0,0,0,2">
+                <TextBlock Text="{Binding Session.Title}" FontSize="11"
+                           Foreground="{DynamicResource TextSecondary}" />
+                <TextBlock Text="{Binding Session.PercentText}" FontSize="11" FontWeight="SemiBold"
+                           HorizontalAlignment="Right" Foreground="{DynamicResource TextPrimary}" />
+            </Grid>
+            <ProgressBar Style="{StaticResource LimitBar}" DataContext="{Binding Session}"
+                         Value="{Binding Percent, Mode=OneWay}" />
+            <TextBlock Text="{Binding Session.DetailText}" FontSize="10"
+                       Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0" />
+            <TextBlock Text="{Binding Session.ResetText}" FontSize="10"
+                       Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,6" />
+
+            <!-- "Exhausted before reset" alarm for the session -->
+            <Border CornerRadius="6" Background="{Binding Session.AlarmBackground}"
+                    Padding="7,4" Margin="0,0,0,8"
+                    Visibility="{Binding Session.HasAlarm, Converter={StaticResource BoolToVis}}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="{Binding Session.AlarmIcon}" Foreground="{Binding Session.AlarmForeground}"
+                               FontSize="11" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,5,0" />
+                    <TextBlock Grid.Column="1" Text="{Binding Session.AlarmText}" Foreground="{Binding Session.AlarmForeground}"
+                               FontSize="10" FontWeight="SemiBold" TextWrapping="Wrap"
+                               VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+
+            <!-- Burn chart for the session (fixed 5h window) -->
+            <Border CornerRadius="6" Background="{DynamicResource ChartBackground}" Height="70" Padding="4" Margin="0,0,0,10">
+                <ctrl:BurnChart Series="{Binding Session.ActiveChart}"
+                                ElapsedRatio="{Binding Session.ElapsedRatio}"
+                                Severity="{Binding Session.Severity}"
+                                ShowPaceLine="{Binding Session.ShowPaceLine}"
+                                SeparatorCount="{Binding Session.SeparatorCount}"
+                                StartLabel="{Binding Session.StartLabel}"
+                                EndLabel="{Binding Session.EndLabel}"
+                                LineBrush="#5AC8FA" FillBrush="#2A5AC8FA" />
+            </Border>
+
+            <!-- Week -->
+            <Grid Margin="0,0,0,2">
+                <TextBlock Text="{Binding Weekly.Title}" FontSize="11"
+                           Foreground="{DynamicResource TextSecondary}" />
+                <TextBlock Text="{Binding Weekly.PercentText}" FontSize="11" FontWeight="SemiBold"
+                           HorizontalAlignment="Right" Foreground="{DynamicResource TextPrimary}" />
+            </Grid>
+            <ProgressBar Style="{StaticResource LimitBar}" DataContext="{Binding Weekly}"
+                         Value="{Binding Percent, Mode=OneWay}" />
+            <TextBlock Text="{Binding Weekly.ResetText}" FontSize="10"
+                       Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,4" />
+
+            <!-- "Exhausted before reset" alarm for the week -->
+            <Border CornerRadius="6" Background="{Binding Weekly.AlarmBackground}"
+                    Padding="7,4" Margin="0,0,0,4"
+                    Visibility="{Binding Weekly.HasAlarm, Converter={StaticResource BoolToVis}}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="{Binding Weekly.AlarmIcon}" Foreground="{Binding Weekly.AlarmForeground}"
+                               FontSize="11" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,5,0" />
+                    <TextBlock Grid.Column="1" Text="{Binding Weekly.AlarmText}" Foreground="{Binding Weekly.AlarmForeground}"
+                               FontSize="10" FontWeight="SemiBold" TextWrapping="Wrap"
+                               VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+
+            <!-- Timeframe switcher 7h/24h/7d (week only) -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,4"
+                        Visibility="{Binding Weekly.SupportsTimeframes, Converter={StaticResource BoolToVis}}">
+                <Button Content="7h" Style="{StaticResource Timeframe7h}"
+                        Command="{Binding Weekly.SelectTimeframeCommand}" CommandParameter="7h" />
+                <Button Content="24h" Style="{StaticResource Timeframe24h}"
+                        Command="{Binding Weekly.SelectTimeframeCommand}" CommandParameter="24h" />
+                <Button Content="7d" Style="{StaticResource Timeframe7d}"
+                        Command="{Binding Weekly.SelectTimeframeCommand}" CommandParameter="7d" />
+                <Button Content="1M" Style="{StaticResource Timeframe1M}"
+                        Command="{Binding Weekly.SelectTimeframeCommand}" CommandParameter="1M" />
+            </StackPanel>
+
+            <!-- Burn chart for the week (depends on the timeframe) -->
+            <Border CornerRadius="6" Background="{DynamicResource ChartBackground}" Height="70" Padding="4">
+                <ctrl:BurnChart Series="{Binding Weekly.ActiveChart}"
+                                ElapsedRatio="{Binding Weekly.ElapsedRatio}"
+                                Severity="{Binding Weekly.Severity}"
+                                ShowPaceLine="{Binding Weekly.ShowPaceLine}"
+                                AutoScaleY="{Binding Weekly.AutoScaleY}"
+                                StepDownOnly="{Binding Weekly.StepDownOnly}"
+                                SeparatorCount="{Binding Weekly.SeparatorCount}"
+                                StartLabel="{Binding Weekly.StartLabel}"
+                                EndLabel="{Binding Weekly.EndLabel}"
+                                LineBrush="#5AC8FA" FillBrush="#2A5AC8FA" />
+            </Border>
+
+            <!-- Footer: status + manual refresh -->
+            <Grid Margin="0,10,0,0">
+                <StackPanel>
+                    <TextBlock Text="{Binding StatusText}" FontSize="10"
+                               Foreground="{DynamicResource TextSecondary}" />
+                    <TextBlock Text="{Binding LastUpdatedText}" FontSize="9"
+                               Foreground="{DynamicResource TextSecondary}" />
+                </StackPanel>
+                <Button Content="&#x21BB;" Command="{Binding RefreshCommand}"
+                        HorizontalAlignment="Right" VerticalAlignment="Center"
+                        Width="22" Height="22" Padding="0" Cursor="Hand"
+                        Background="{DynamicResource ControlBackground}" BorderThickness="0"
+                        Foreground="{DynamicResource TextPrimary}" FontSize="12" />
+            </Grid>
+        </StackPanel>
+    </Border>
+</Window>

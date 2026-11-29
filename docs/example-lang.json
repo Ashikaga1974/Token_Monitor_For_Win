@@ -1,0 +1,29 @@
+{
+  "meta": {
+    "culture": "fr",
+    "name": "Français",
+    "author": "your name (optional)",
+    "appVersion": "1.0.0"
+  },
+  "strings": {
+    "Tray.Show": "Afficher",
+    "Tray.Settings": "Paramètres…",
+    "Tray.Exit": "Quitter",
+
+    "Status.Active": "actif",
+    "Status.Inactive": "inactif",
+    "Status.LastUpdated": "État {0}",
+
+    "Limit.Session.Title": "Session",
+    "Limit.Weekly.Title": "Semaine",
+
+    "Settings.Title": "Paramètres",
+    "Settings.Language": "Langue",
+    "Settings.Theme": "Apparence",
+    "Settings.Reset": "Réinitialiser",
+
+    "Dialog.Ok": "OK",
+    "Dialog.Cancel": "Annuler",
+    "Dialog.Reset.Message": "Réinitialiser tous les paramètres et la position de la fenêtre ?"
+  }
+}

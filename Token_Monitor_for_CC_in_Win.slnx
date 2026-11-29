@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TokenMonitorForCcInWin.App/TokenMonitorForCcInWin.App.csproj" />
+    <Project Path="src/TokenMonitorForCcInWin.Core/TokenMonitorForCcInWin.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TokenMonitorForCcInWin.Tests/TokenMonitorForCcInWin.Tests.csproj" />
+  </Folder>
+</Solution>
