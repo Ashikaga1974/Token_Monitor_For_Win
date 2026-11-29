@@ -38,3 +38,5 @@ jobs:
         with:
           name: TokenMonitorForCcInWin-Win-x64
           path: ./publish/
+          # Each self-contained build is fairly large. Keep them only briefly so the artifact quota does not fill up.
+          retention-days: 7
