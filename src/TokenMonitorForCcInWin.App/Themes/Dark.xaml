@@ -9,9 +9,13 @@
     <SolidColorBrush x:Key="ChartBackground" Color="#16161C" />
     <SolidColorBrush x:Key="CardBorder" Color="#3A3A44" />
     <SolidColorBrush x:Key="ControlBackground" Color="#2E2E38" />
+    <!-- Hover-Hintergrund für Popup-Einträge (ComboBox), angelehnt an VSCode Workspace Switcher -->
+    <SolidColorBrush x:Key="ItemHover" Color="#3A3A46" />
     <SolidColorBrush x:Key="AccentHighlight" Color="#3A5AC8FA" />
     <!-- Accent color for active controls (e.g. pin), same as in VSCode Workspace Switcher -->
     <SolidColorBrush x:Key="Accent" Color="#2EA3F2" />
+    <!-- Akzent-Hover (Slider-Thumb), same as in VSCode Workspace Switcher -->
+    <SolidColorBrush x:Key="AccentHover" Color="#53B6F6" />
     <!-- Overlay scrollbar in the settings dialog, same as in VSCode Workspace Switcher -->
     <SolidColorBrush x:Key="ScrollThumb" Color="#55FFFFFF" />
     <SolidColorBrush x:Key="ScrollThumbHover" Color="#99FFFFFF" />
