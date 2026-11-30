@@ -108,7 +108,7 @@ See [docs/example-lang.json](docs/example-lang.json) for a minimal catalog.
 
 - Windows
 - Claude Code, signed in with a Claude account (the widget reads its OAuth token)
-- .NET 8 SDK to build from source (target: `net8.0-windows`, WPF)
+- .NET 10 SDK to build from source (target: `net10.0-windows`, WPF)
 
 ## Download
 
