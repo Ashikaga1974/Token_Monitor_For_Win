@@ -160,6 +160,12 @@ public partial class App : Application
             return;
         }
 
+        // Der About-Dialog bleibt auf verwalteten Hosts verborgen; nur unverwaltete Installationen öffnen ihn.
+        if (RuntimeEnvironment.IsManagedHost())
+        {
+            return;
+        }
+
         // Same as for settings: reveal a widget hidden at the screen edge first
         _window.Show();
         _window.RevealFromAutoHide();
