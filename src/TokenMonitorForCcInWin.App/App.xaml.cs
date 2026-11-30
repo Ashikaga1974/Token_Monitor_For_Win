@@ -122,7 +122,7 @@ public partial class App : Application
         // next to the narrow tab at the screen edge (the wrong place). The dialog follows the
         // reveal animation through the LocationChanged subscription and ends up in the right position.
         _window.Show();
-        _window.RevealFromAutoHide();
+        _window.SetAutoHideSuspended(true);
 
         if (_settingsWindow is not null)
         {
@@ -145,7 +145,11 @@ public partial class App : Application
 
         var viewModel = new SettingsViewModel(_settings, _settingsStore, actions);
         _settingsWindow = new SettingsWindow(viewModel, _window);
-        _settingsWindow.Closed += (_, _) => _settingsWindow = null;
+        _settingsWindow.Closed += (_, _) =>
+        {
+            _settingsWindow = null;
+            _window?.SetAutoHideSuspended(false);
+        };
         _settingsWindow.Show();
         _settingsWindow.Activate();
     }
@@ -166,9 +170,9 @@ public partial class App : Application
             return;
         }
 
-        // Same as for settings: reveal a widget hidden at the screen edge first
+        // Same as for settings: reveal a widget hidden at the screen edge first and keep it revealed
         _window.Show();
-        _window.RevealFromAutoHide();
+        _window.SetAutoHideSuspended(true);
 
         if (_aboutWindow is not null)
         {
@@ -177,7 +181,11 @@ public partial class App : Application
         }
 
         _aboutWindow = new AboutWindow(new AboutViewModel(), _window);
-        _aboutWindow.Closed += (_, _) => _aboutWindow = null;
+        _aboutWindow.Closed += (_, _) =>
+        {
+            _aboutWindow = null;
+            _window?.SetAutoHideSuspended(false);
+        };
         _aboutWindow.Show();
         _aboutWindow.Activate();
     }

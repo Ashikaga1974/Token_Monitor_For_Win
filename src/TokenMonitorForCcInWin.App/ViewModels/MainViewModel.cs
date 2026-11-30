@@ -6,6 +6,7 @@ using TokenMonitorForCcInWin.App.Localization;
 using TokenMonitorForCcInWin.App.Mvvm;
 using TokenMonitorForCcInWin.Core;
 using TokenMonitorForCcInWin.Core.Api;
+using TokenMonitorForCcInWin.Core.Calculation;
 using TokenMonitorForCcInWin.Core.Models;
 using TokenMonitorForCcInWin.Core.Notifications;
 
@@ -231,7 +232,7 @@ public sealed class MainViewModel : ObservableObject
         IsActive = stats.IsActive;
         ActiveSessionCount = stats.ActiveSessionCount;
         ActiveSessionText = FormatSessionCount(stats.ActiveSessionCount);
-        ModelName = stats.Model?.DisplayName ?? string.Empty;
+        ModelName = ModelUsageAggregator.FormatBadge(stats.Models, stats.Model);
         Session.Update(stats.Session);
         Weekly.Update(stats.Weekly);
 

@@ -37,6 +37,12 @@ public sealed record UsageStats
     public ModelInfo? Model { get; init; }
 
     /// <summary>
+    /// Models of the running instances with their instance count, most used first.
+    /// Empty if no instance could be mapped to a transcript.
+    /// </summary>
+    public IReadOnlyList<ModelUsage> Models { get; init; } = [];
+
+    /// <summary>
     /// Metrics of the 5-hour session limit.
     /// </summary>
     public BurnMetrics? Session { get; init; }

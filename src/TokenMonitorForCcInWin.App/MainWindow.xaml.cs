@@ -60,6 +60,9 @@ public partial class MainWindow : Window
     /// <summary>Whether the window is currently hidden at the edge.</summary>
     private bool _autoHidden;
 
+    /// <summary>While true, auto-hiding is suppressed (e.g. an open settings/about dialog keeps the widget revealed).</summary>
+    private bool _autoHideSuspended;
+
     /// <summary>Left position of the window while it is revealed.</summary>
     private double _shownLeft;
 
@@ -396,6 +399,21 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
+    /// Suppresses or reactivates automatic hiding. When suppressing, the widget is revealed immediately (if
+    /// hidden) — used so it stays visible while a settings/about dialog is open. When reactivating, the
+    /// auto-hide tick takes over again (hides once the cursor is away).
+    /// </summary>
+    public void SetAutoHideSuspended(bool suspended)
+    {
+        _autoHideSuspended = suspended;
+
+        if (suspended)
+        {
+            RevealFromAutoHide();
+        }
+    }
+
+    /// <summary>
     /// Checks the system-wide cursor position on every tick. While hidden, the window slides in as soon as the
     /// cursor touches the edge. While shown, it slides back to the edge after a short delay once the cursor
     /// has left the window.
@@ -429,6 +447,13 @@ public partial class MainWindow : Window
                 RevealFromAutoHide();
             }
 
+            return;
+        }
+
+        // Hiding is suppressed (e.g. an open settings/about dialog) -> keep the widget revealed.
+        if (_autoHideSuspended)
+        {
+            _leftWindowAt = null;
             return;
         }
 

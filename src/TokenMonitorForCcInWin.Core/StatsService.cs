@@ -145,7 +145,10 @@ public sealed class StatsService
             ? UsageCalculator.CalculateBurnMetrics(records, LimitType.WeeklySonnet, sonnetResets.Value, WeeklyWindowHours, sonnetUtil ?? 0.0, now, isActive)
             : null;
 
-        ModelInfo? model = ResolveCurrentModel(records);
+        IReadOnlyList<ModelUsage> models = ModelUsageAggregator.Aggregate(SessionModelReader.ReadActiveModelIds(ClaudePaths.ConfigDir));
+
+        // The global lookup scans all transcripts, so it only runs if no instance could be mapped
+        ModelInfo? model = models.Count > 0 ? models[0].Model : ResolveCurrentModel(records);
 
         return new UsageStats
         {
@@ -155,6 +158,7 @@ public sealed class StatsService
             IsRateLimited = _usageClient.IsRateLimited,
             RateLimitRemainingSeconds = _usageClient.RateLimitRemainingSeconds,
             Model = model,
+            Models = models,
             Session = session,
             Weekly = weekly,
             WeeklySonnet = weeklySonnet,
