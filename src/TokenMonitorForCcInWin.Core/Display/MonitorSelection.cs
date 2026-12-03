@@ -1,9 +1,8 @@
 namespace TokenMonitorForCcInWin.Core.Display;
 
 /// <summary>
-/// Pure helper logic for multi-monitor placement: choosing the home monitor of the widget and computing which
-/// part of a window lies on it. Kept free of WinForms/WPF types so it stays unit-testable. Mirrors the
-/// VSCode Workspace Switcher.
+/// Pure helper logic for multi-monitor placement: choosing the home monitor of the widget. Kept free of
+/// WinForms/WPF types so it stays unit-testable. Mirrors the VSCode Workspace Switcher.
 /// </summary>
 public static class MonitorSelection
 {
@@ -36,24 +35,5 @@ public static class MonitorSelection
         }
 
         return primaryIndex >= 0 && primaryIndex < deviceNames.Count ? primaryIndex : 0;
-    }
-
-    /// <summary>
-    /// Computes the horizontal part of a window that lies on its home monitor, in window-local coordinates.
-    /// Everything outside this range would spill onto a neighboring monitor and is clipped away.
-    /// </summary>
-    /// <param name="windowLeft">Left edge of the window (screen coordinates).</param>
-    /// <param name="windowWidth">Width of the window.</param>
-    /// <param name="monitorLeft">Left edge of the home monitor (same coordinate space).</param>
-    /// <param name="monitorRight">Right edge of the home monitor (same coordinate space).</param>
-    /// <returns>Start offset and width of the visible range; width 0 if nothing lies on the monitor.</returns>
-    public static (double Offset, double Width) ComputeHorizontalClip(
-        double windowLeft, double windowWidth, double monitorLeft, double monitorRight)
-    {
-        double visibleLeft = Math.Max(windowLeft, monitorLeft);
-        double visibleRight = Math.Min(windowLeft + windowWidth, monitorRight);
-        double width = visibleRight - visibleLeft;
-
-        return width > 0 ? (visibleLeft - windowLeft, width) : (0, 0);
     }
 }

@@ -41,24 +41,6 @@ public sealed class MonitorSelectionTests
     }
 
     [Fact]
-    public void ComputeHorizontalClip_WindowFullyOnMonitor_FullWidth()
-    {
-        Assert.Equal((0d, 300d), MonitorSelection.ComputeHorizontalClip(100, 300, 0, 2752));
-    }
-
-    [Fact]
-    public void ComputeHorizontalClip_HiddenAtRightInnerEdge_OnlyPeekStripVisible()
-    {
-        Assert.Equal((0d, 6d), MonitorSelection.ComputeHorizontalClip(-6, 300, -1536, 0));
-    }
-
-    [Fact]
-    public void ComputeHorizontalClip_WindowBesideMonitor_ZeroWidth()
-    {
-        Assert.Equal((0d, 0d), MonitorSelection.ComputeHorizontalClip(-500, 300, 0, 2752));
-    }
-
-    [Fact]
     public void DisplayMonitor_DefaultIsPrimary_AndResetRestoresIt()
     {
         var settings = new WidgetSettings { DisplayMonitor = @"\\.\DISPLAY3" };
