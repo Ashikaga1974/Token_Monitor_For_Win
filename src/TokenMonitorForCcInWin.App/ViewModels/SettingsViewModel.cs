@@ -25,6 +25,24 @@ public sealed class ThemeOption(string labelKey, ThemePreference value) : Observ
 }
 
 /// <summary>
+/// A selectable monitor for the list in the settings dialog. The primary-monitor entry uses an empty device
+/// name instead of null, since a WPF ComboBox does not reliably match a null SelectedValue.
+/// </summary>
+public sealed class MonitorOption(int number, string deviceName, int width, int height) : ObservableObject
+{
+    /// <summary>Label in the active language ("Primary monitor" or "Monitor n (w×h)").</summary>
+    public string Label => string.IsNullOrEmpty(DeviceName)
+        ? Loc.T("Monitor.Primary")
+        : Loc.T("Monitor.Format", number, width, height);
+
+    /// <summary>Device name of the monitor; empty = primary monitor.</summary>
+    public string DeviceName { get; } = deviceName;
+
+    /// <summary>Raises a change notification for the label after a language switch.</summary>
+    public void RefreshLabel() => OnPropertyChanged(nameof(Label));
+}
+
+/// <summary>
 /// Logic of the settings dialog. Applies every change right away (consistent with the former tray behavior):
 /// simple values are written to the settings and saved directly, stateful options go through
 /// <see cref="SettingsActions"/> so the app's normalization logic
@@ -166,6 +184,31 @@ public sealed class SettingsViewModel : ObservableObject
         }
     }
 
+    /// <summary>
+    /// The selectable monitors: "primary monitor" plus every connected monitor. Determined when the dialog
+    /// opens, so a newly connected monitor shows up on the next open.
+    /// </summary>
+    public IReadOnlyList<MonitorOption> DisplayMonitorOptions { get; } =
+    [
+        new(0, string.Empty, 0, 0),
+        .. HomeMonitor.GetMonitors().Select((m, i) => new MonitorOption(i + 1, m.DeviceName, m.Width, m.Height)),
+    ];
+
+    private string _selectedDisplayMonitor = string.Empty;
+
+    /// <summary>Device name of the chosen monitor; empty = primary monitor (stored as null).</summary>
+    public string SelectedDisplayMonitor
+    {
+        get => _selectedDisplayMonitor;
+        set
+        {
+            if (SetProperty(ref _selectedDisplayMonitor, value ?? string.Empty) && !_loading)
+            {
+                _actions.SetDisplayMonitor(string.IsNullOrEmpty(value) ? null : value);
+            }
+        }
+    }
+
     private int _updateIntervalSeconds;
 
     /// <summary>Interval (seconds) at which the stats are fetched again.</summary>
@@ -232,6 +275,7 @@ public sealed class SettingsViewModel : ObservableObject
         Autostart = _actions.GetAutostart();
         Topmost = _settings.Topmost;
         AutoHide = _settings.AutoHide;
+        SelectedDisplayMonitor = _settings.DisplayMonitor ?? string.Empty;
         UpdateIntervalSeconds = _settings.UpdateIntervalSeconds;
         Opacity = _settings.Opacity;
         NotificationsEnabled = _settings.NotificationsEnabled;
@@ -287,6 +331,11 @@ public sealed class SettingsViewModel : ObservableObject
         }
 
         foreach (ThresholdOption option in Thresholds)
+        {
+            option.RefreshLabel();
+        }
+
+        foreach (MonitorOption option in DisplayMonitorOptions)
         {
             option.RefreshLabel();
         }

@@ -8,6 +8,7 @@ using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using TokenMonitorForCcInWin.App.Configuration;
 using TokenMonitorForCcInWin.App.ViewModels;
+using TokenMonitorForCcInWin.Core.Display;
 
 namespace TokenMonitorForCcInWin.App;
 
@@ -76,6 +77,15 @@ public partial class MainWindow : Window
     private int _slideToken;
 
     /// <summary>
+    /// Device name of the monitor the widget belongs to (null = primary). Starts with the setting, follows a
+    /// manual drag for the running session.
+    /// </summary>
+    private string? _homeDeviceName;
+
+    /// <summary>While the user drags the window, no clipping takes place (it may cross monitors freely).</summary>
+    private bool _isDraggingWindow;
+
+    /// <summary>
     /// Creates the window with view model and settings. <paramref name="showSettings"/> opens or
     /// closes the settings dialog (gear in the header). null makes the button do nothing.
     /// <paramref name="setAutoHide"/> toggles hiding at the edge (pin button). Pinned = auto-hide off.
@@ -93,6 +103,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         DataContext = viewModel;
 
+        _homeDeviceName = settings.DisplayMonitor;
         Topmost = settings.Topmost;
         Opacity = Math.Clamp(settings.Opacity, 0.3, 1.0);
 
@@ -101,6 +112,8 @@ public partial class MainWindow : Window
         Loaded += OnLoaded;
         Closing += OnClosing;
         SizeChanged += OnSizeChanged;
+        SizeChanged += (_, _) => UpdateEdgeClip();
+        LocationChanged += (_, _) => UpdateEdgeClip();
         ContentRendered += OnContentRendered;
 
         // React to work area changes (taskbar shown/hidden, resolution). In that case
@@ -238,28 +251,67 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Returns the work area (without taskbar) of the monitor the widget is on, in
-    /// device-independent pixels. Uses <see cref="System.Windows.Forms.Screen"/> (physical pixels)
-    /// and converts using the current window DPI so it stays correct with multiple monitors and
-    /// DPI scaling. Falls back to the primary monitor (<see cref="SystemParameters.WorkArea"/>)
-    /// if there is no window handle yet.
+    /// Returns the work area (without taskbar) of the home monitor, in device-independent pixels.
+    /// Deliberately not the monitor the widget currently lies on: hidden at an inner monitor edge, most of the
+    /// window sits on the neighboring monitor, which would otherwise pull it over there.
     /// </summary>
-    private Rect GetWorkArea()
+    private Rect GetWorkArea() => HomeMonitor.GetWorkArea(this, _homeDeviceName);
+
+    /// <summary>
+    /// Clips away every part of the window that lies outside the home monitor horizontally. Hidden at an inner
+    /// edge only the peek tab stays visible instead of the whole card showing up on the neighboring monitor.
+    /// The window is transparent (layered), so clipped areas are also click-through.
+    /// </summary>
+    private void UpdateEdgeClip()
     {
-        nint handle = new WindowInteropHelper(this).Handle;
-        if (handle == 0)
+        if (Content is not FrameworkElement root || !IsLoaded)
         {
-            return SystemParameters.WorkArea;
+            return;
         }
 
-        System.Drawing.Rectangle wa = System.Windows.Forms.Screen.FromHandle(handle).WorkingArea;
-        DpiScale dpi = VisualTreeHelper.GetDpi(this);
+        if (_isDraggingWindow)
+        {
+            root.Clip = null;
+            return;
+        }
 
-        return new Rect(
-            wa.Left / dpi.DpiScaleX,
-            wa.Top / dpi.DpiScaleY,
-            wa.Width / dpi.DpiScaleX,
-            wa.Height / dpi.DpiScaleY);
+        Rect workArea = GetWorkArea();
+        (double offset, double width) = MonitorSelection.ComputeHorizontalClip(
+            Left, ActualWidth, workArea.Left, workArea.Right);
+
+        if (width >= ActualWidth - 0.5)
+        {
+            root.Clip = null;
+            return;
+        }
+
+        // Clip in root-local coordinates; the root may be offset inside the window by a margin.
+        double rootOffset = root.TranslatePoint(new Point(0, 0), this).X;
+        root.Clip = new RectangleGeometry(new Rect(offset - rootOffset, 0, width, root.ActualHeight));
+    }
+
+    /// <summary>
+    /// Applies a changed monitor setting: adopts it as the new home monitor and places the widget at its
+    /// default position there, then sets up auto-hide afresh.
+    /// </summary>
+    public void ApplyDisplayMonitor()
+    {
+        if (!_positionRestored)
+        {
+            return;
+        }
+
+        _homeDeviceName = _settings.DisplayMonitor;
+
+        BeginAnimation(LeftProperty, null);
+        _isSliding = false;
+        _autoHideTimer.Stop();
+        _autoHidden = false;
+        _leftWindowAt = null;
+
+        RestorePosition();
+        ApplyAutoHide(_settings.AutoHide);
+        UpdateEdgeClip();
     }
 
     /// <summary>
@@ -309,7 +361,21 @@ public partial class MainWindow : Window
             return;
         }
 
-        DragMove();
+        _isDraggingWindow = true;
+        UpdateEdgeClip();
+
+        try
+        {
+            DragMove();
+        }
+        finally
+        {
+            _isDraggingWindow = false;
+        }
+
+        // The monitor the widget was dropped on becomes its home for this session (the setting stays as is).
+        _homeDeviceName = HomeMonitor.CurrentDeviceName(this) ?? _homeDeviceName;
+        UpdateEdgeClip();
 
         // Dragging sets a new desired bottom edge. Clamp and save it right away.
         _anchorBottom = Top + ActualHeight;
@@ -483,7 +549,10 @@ public partial class MainWindow : Window
     /// </summary>
     private bool IsInEdgeTrigger(Point cursor, Rect workArea)
     {
+        // Bounded on both sides: at an inner monitor edge the cursor can move on to the neighboring monitor,
+        // which must not count as touching the edge.
         return cursor.X >= workArea.Right - EdgeTriggerWidth
+            && cursor.X <= workArea.Right
             && cursor.Y >= Top && cursor.Y <= Top + ActualHeight;
     }
 

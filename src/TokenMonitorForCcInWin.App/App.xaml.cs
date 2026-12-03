@@ -137,6 +137,7 @@ public partial class App : Application
             SetLanguage: SetLanguagePreference,
             SetTopmost: SetWindowTopmost,
             SetAutoHide: SetAutoHide,
+            SetDisplayMonitor: SetDisplayMonitor,
             ApplyOpacity: ApplyOpacity,
             ApplyUpdateInterval: () => _viewModel.ApplyUpdateInterval(),
             SetNotificationsEnabled: SetNotificationsEnabled,
@@ -278,6 +279,22 @@ public partial class App : Application
         _window?.SyncPinState();
         // Update an open settings dialog in case the change came from the pin in the widget
         (_settingsWindow?.DataContext as SettingsViewModel)?.RefreshWindowStates();
+    }
+
+    /// <summary>
+    /// Sets the monitor the widget is placed on (null = primary), saves it and moves the running window there.
+    /// </summary>
+    private void SetDisplayMonitor(string? deviceName)
+    {
+        if (_settings is null || _settingsStore is null)
+        {
+            return;
+        }
+
+        _settings.DisplayMonitor = deviceName;
+        _settingsStore.Save(_settings);
+
+        _window?.ApplyDisplayMonitor();
     }
 
     /// <summary>

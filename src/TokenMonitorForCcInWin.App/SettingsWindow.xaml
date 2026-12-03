@@ -438,7 +438,14 @@
             <TextBlock Text="{loc:T Settings.Topmost.Hint}" Style="{StaticResource HintLabel}" />
             <CheckBox Content="{loc:T Settings.AutoHide}" IsChecked="{Binding AutoHide}"
                       Style="{StaticResource OptionCheckBox}" />
-            <TextBlock Text="{loc:T Settings.AutoHide.Hint}" Style="{StaticResource HintLabel}" Margin="0" />
+            <TextBlock Text="{loc:T Settings.AutoHide.Hint}" Style="{StaticResource HintLabel}" />
+
+            <!-- Monitor the widget is placed on -->
+            <TextBlock Text="{loc:T Settings.DisplayMonitor}" Style="{StaticResource SectionLabel}" />
+            <TextBlock Text="{loc:T Settings.DisplayMonitor.Hint}" Style="{StaticResource HintLabel}" Margin="0,0,0,6" />
+            <ComboBox ItemsSource="{Binding DisplayMonitorOptions}" DisplayMemberPath="Label"
+                      SelectedValuePath="DeviceName" SelectedValue="{Binding SelectedDisplayMonitor}"
+                      FontSize="12" Margin="0" />
             </StackPanel>
             </ScrollViewer>
 

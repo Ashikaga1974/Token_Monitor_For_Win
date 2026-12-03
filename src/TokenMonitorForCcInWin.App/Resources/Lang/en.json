@@ -98,12 +98,17 @@
     "Settings.Topmost.Hint": "Keeps the widget above all other windows.",
     "Settings.AutoHide": "Hide at screen edge",
     "Settings.AutoHide.Hint": "Hides the widget at the right screen edge; it slides out when the mouse touches the edge.",
+    "Settings.DisplayMonitor": "Monitor",
+    "Settings.DisplayMonitor.Hint": "Screen the widget is placed on. Dragging it to another screen applies until restart.",
     "Settings.SaveAndClose": "Save and close",
     "Settings.Reset": "Reset",
     "Settings.Reset.Hint": "Resets all settings and the window position.",
 
     "Theme.System": "System (Windows)",
     "Theme.Light": "Light",
-    "Theme.Dark": "Dark"
+    "Theme.Dark": "Dark",
+
+    "Monitor.Primary": "Primary monitor",
+    "Monitor.Format": "Monitor {0} ({1}×{2})"
   }
 }

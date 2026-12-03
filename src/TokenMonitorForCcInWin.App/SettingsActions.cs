@@ -15,6 +15,7 @@ namespace TokenMonitorForCcInWin.App;
 /// <param name="SetLanguage">Sets the language (culture code), applies it live and saves it.</param>
 /// <param name="SetTopmost">Sets "always on top" (turns off AutoHide if needed).</param>
 /// <param name="SetAutoHide">Sets "auto-hide at screen edge" (turns off Topmost if needed).</param>
+/// <param name="SetDisplayMonitor">Sets the monitor the widget is placed on (device name, null = primary).</param>
 /// <param name="ApplyOpacity">Applies the opacity to the running window.</param>
 /// <param name="ApplyUpdateInterval">Applies the refresh interval to the timer.</param>
 /// <param name="SetNotificationsEnabled">Enables/disables threshold notifications.</param>
@@ -27,6 +28,7 @@ public sealed record SettingsActions(
     Action<string> SetLanguage,
     Action<bool> SetTopmost,
     Action<bool> SetAutoHide,
+    Action<string?> SetDisplayMonitor,
     Action<double> ApplyOpacity,
     Action ApplyUpdateInterval,
     Action<bool> SetNotificationsEnabled,

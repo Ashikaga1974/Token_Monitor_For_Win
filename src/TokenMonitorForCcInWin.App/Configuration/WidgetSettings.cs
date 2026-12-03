@@ -57,6 +57,12 @@ public sealed class WidgetSettings
     public bool AutoHide { get; set; }
 
     /// <summary>
+    /// Device name of the monitor the widget is placed on (e.g. <c>\\.\DISPLAY2</c>). Null means the primary
+    /// monitor; a monitor that is no longer connected also falls back to the primary one.
+    /// </summary>
+    public string? DisplayMonitor { get; set; }
+
+    /// <summary>
     /// Last remembered X position of the window, or null for the default placement.
     /// </summary>
     public double? Left { get; set; }
@@ -101,6 +107,7 @@ public sealed class WidgetSettings
         UpdateIntervalSeconds = defaults.UpdateIntervalSeconds;
         Topmost = defaults.Topmost;
         AutoHide = defaults.AutoHide;
+        DisplayMonitor = defaults.DisplayMonitor;
         Left = defaults.Left;
         Top = defaults.Top;
         Bottom = defaults.Bottom;

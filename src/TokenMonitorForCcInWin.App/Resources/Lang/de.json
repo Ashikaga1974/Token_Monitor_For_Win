@@ -98,12 +98,17 @@
     "Settings.Topmost.Hint": "Hält das Widget über allen anderen Fenstern.",
     "Settings.AutoHide": "Am Rand ausblenden",
     "Settings.AutoHide.Hint": "Versteckt das Widget am rechten Bildschirmrand; es fährt bei Mauskontakt heraus.",
+    "Settings.DisplayMonitor": "Monitor",
+    "Settings.DisplayMonitor.Hint": "Bildschirm, auf dem das Widget sitzt. Wird es auf einen anderen Bildschirm gezogen, gilt das bis zum Neustart.",
     "Settings.SaveAndClose": "Speichern und schließen",
     "Settings.Reset": "Zurücksetzen",
     "Settings.Reset.Hint": "Setzt alle Einstellungen und die Fensterposition zurück.",
 
     "Theme.System": "System (Windows)",
     "Theme.Light": "Hell",
-    "Theme.Dark": "Dunkel"
+    "Theme.Dark": "Dunkel",
+
+    "Monitor.Primary": "Hauptmonitor",
+    "Monitor.Format": "Monitor {0} ({1}×{2})"
   }
 }
