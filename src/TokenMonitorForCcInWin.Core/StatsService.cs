@@ -18,6 +18,7 @@ public sealed class StatsService
     private const int ApiMinIntervalSeconds = 180; // 3 minutes minimum interval to guard against rate limits
     private const double SessionWindowHours = 5.0;
     private const double WeeklyWindowHours = 168.0;
+    private const int HistoryRetentionDays = 31; // covers the 1M lookback chart; older snapshots are pruned
 
     private readonly ISnapshotStore _store;
     private readonly IUsageClient _usageClient;
@@ -59,7 +60,8 @@ public sealed class StatsService
             .ConfigureAwait(false);
 
         // Load history: 31 days, so the 1M lookback chart also has the full history
-        List<SnapshotRecord> records = _store.GetSnapshotsSince(now.AddDays(-31)).ToList();
+        DateTimeOffset historyStart = now.AddDays(-HistoryRetentionDays);
+        List<SnapshotRecord> records = _store.GetSnapshotsSince(historyStart).ToList();
 
         double? fhUtil;
         DateTimeOffset? fhResets;
@@ -87,6 +89,10 @@ public sealed class StatsService
             };
             _store.InsertSnapshot(snapshot);
             records.Add(snapshot);
+
+            // Pruning only runs on a fresh insert (at most every 3 minutes), so it adds no cost to
+            // idle refreshes; the timestamp index keeps the DELETE cheap
+            PruneHistory(historyStart);
         }
         else
         {
@@ -200,6 +206,45 @@ public sealed class StatsService
         {
             _logger.LogError(ex, "API-Anfrage fehlgeschlagen.");
             return null;
+        }
+    }
+
+    /// <summary>
+    /// Prunes snapshots outside the retention window and shrinks the database file.
+    /// Intended to run once at startup, before the first refresh.
+    /// </summary>
+    public void CompactHistory()
+    {
+        PruneHistory(_timeProvider.GetUtcNow().AddDays(-HistoryRetentionDays));
+
+        try
+        {
+            _store.Vacuum();
+        }
+        catch (Microsoft.Data.Sqlite.SqliteException ex)
+        {
+            // DB locked (e.g. second instance) -> skip, the next start tries again
+            _logger.LogWarning(ex, "VACUUM der History-DB fehlgeschlagen.");
+        }
+    }
+
+    /// <summary>
+    /// Deletes snapshots outside the retention window. A failure must not break the refresh.
+    /// </summary>
+    private void PruneHistory(DateTimeOffset cutoff)
+    {
+        try
+        {
+            int deleted = _store.DeleteSnapshotsBefore(cutoff);
+            if (deleted > 0)
+            {
+                _logger.LogInformation("{Count} Snapshots älter als {Days} Tage gelöscht.", deleted, HistoryRetentionDays);
+            }
+        }
+        catch (Microsoft.Data.Sqlite.SqliteException ex)
+        {
+            // DB locked/damaged -> try again on the next insert
+            _logger.LogWarning(ex, "History-Pruning fehlgeschlagen.");
         }
     }
 

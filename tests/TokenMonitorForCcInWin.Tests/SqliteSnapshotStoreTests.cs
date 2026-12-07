@@ -76,4 +76,58 @@ public class SqliteSnapshotStoreTests : IDisposable
         IReadOnlyList<SnapshotRecord> all = store.GetSnapshotsSince(baseTime.AddMinutes(-1));
         Assert.Equal(2, all.Count);
     }
+
+    [Fact]
+    public void DeleteSnapshotsBefore_RemovesOnlyOlderSnapshots()
+    {
+        var store = new SqliteSnapshotStore(_dbPath);
+        var now = new DateTimeOffset(2026, 10, 10, 12, 0, 0, TimeSpan.Zero);
+        DateTimeOffset cutoff = now.AddDays(-31);
+
+        store.InsertSnapshot(new SnapshotRecord { Timestamp = cutoff.AddDays(-5), FiveHourUtilization = 0.10, SevenDayAllUtilization = 0.10 });
+        store.InsertSnapshot(new SnapshotRecord { Timestamp = cutoff.AddMinutes(-1), FiveHourUtilization = 0.20, SevenDayAllUtilization = 0.20 });
+        store.InsertSnapshot(new SnapshotRecord { Timestamp = cutoff, FiveHourUtilization = 0.30, SevenDayAllUtilization = 0.30 });
+        store.InsertSnapshot(new SnapshotRecord { Timestamp = now, FiveHourUtilization = 0.40, SevenDayAllUtilization = 0.40 });
+
+        int deleted = store.DeleteSnapshotsBefore(cutoff);
+
+        IReadOnlyList<SnapshotRecord> remaining = store.GetSnapshotsSince(DateTimeOffset.MinValue);
+        Assert.Equal(2, deleted);
+        Assert.Equal([cutoff, now], remaining.Select(r => r.Timestamp));
+    }
+
+    [Fact]
+    public void Vacuum_AfterDelete_ShrinksFileAndKeepsRemainingData()
+    {
+        var store = new SqliteSnapshotStore(_dbPath);
+        var baseTime = new DateTimeOffset(2026, 10, 10, 12, 0, 0, TimeSpan.Zero);
+        string payload = new('x', 4000);
+        for (int i = 0; i < 200; i++)
+        {
+            store.InsertSnapshot(new SnapshotRecord
+            {
+                Timestamp = baseTime.AddMinutes(5 * i),
+                FiveHourUtilization = (i % 2) * 0.5,
+                SevenDayAllUtilization = 0.10 + (i * 0.001),
+                RawResponse = payload,
+            });
+        }
+
+        DateTimeOffset cutoff = baseTime.AddMinutes(5 * 190);
+        store.DeleteSnapshotsBefore(cutoff);
+        long sizeBefore = new FileInfo(_dbPath).Length;
+
+        store.Vacuum();
+
+        Assert.True(new FileInfo(_dbPath).Length < sizeBefore);
+        Assert.Equal(10, store.GetSnapshotsSince(DateTimeOffset.MinValue).Count);
+    }
+
+    [Fact]
+    public void DeleteSnapshotsBefore_EmptyDatabase_ReturnsZero()
+    {
+        var store = new SqliteSnapshotStore(_dbPath);
+
+        Assert.Equal(0, store.DeleteSnapshotsBefore(DateTimeOffset.UtcNow));
+    }
 }

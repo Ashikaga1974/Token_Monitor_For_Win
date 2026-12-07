@@ -21,4 +21,14 @@ public interface ISnapshotStore
     /// Returns the newest stored snapshot, or null if none exists.
     /// </summary>
     SnapshotRecord? GetLatestSnapshot();
+
+    /// <summary>
+    /// Deletes all snapshots older than the given point in time and returns the number of deleted rows.
+    /// </summary>
+    int DeleteSnapshotsBefore(DateTimeOffset cutoff);
+
+    /// <summary>
+    /// Rebuilds the database file so that space freed by deleted snapshots is returned to the file system.
+    /// </summary>
+    void Vacuum();
 }

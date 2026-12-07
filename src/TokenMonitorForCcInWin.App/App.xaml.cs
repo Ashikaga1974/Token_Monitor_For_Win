@@ -64,6 +64,8 @@ public partial class App : Application
         var store = new SqliteSnapshotStore();
         var processDetector = new WmiClaudeProcessDetector();
         var statsService = new StatsService(store, usageClient, processDetector);
+        // The DB holds at most 31 days of snapshots, so this takes milliseconds and can run synchronously
+        statsService.CompactHistory();
         var notificationEvaluator = new NotificationThresholdEvaluator();
 
         _viewModel = new MainViewModel(statsService, _settings, notificationEvaluator);

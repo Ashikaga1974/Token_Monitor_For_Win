@@ -148,6 +148,25 @@ public sealed class SqliteSnapshotStore : ISnapshotStore
         return reader.Read() ? ReadRecord(reader) : null;
     }
 
+    /// <inheritdoc />
+    public int DeleteSnapshotsBefore(DateTimeOffset cutoff)
+    {
+        using SqliteConnection connection = OpenConnection();
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText = "DELETE FROM usage_snapshots WHERE timestamp < $cutoff";
+        command.Parameters.AddWithValue("$cutoff", FormatTime(cutoff));
+        return command.ExecuteNonQuery();
+    }
+
+    /// <inheritdoc />
+    public void Vacuum()
+    {
+        using SqliteConnection connection = OpenConnection();
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText = "VACUUM";
+        command.ExecuteNonQuery();
+    }
+
     private SqliteConnection OpenConnection()
     {
         var connection = new SqliteConnection(_connectionString);
