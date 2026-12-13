@@ -28,7 +28,7 @@
     <!-- Product/version metadata, used among other things for the file version of the setup installation -->
     <Product>Token Monitor for CC in Win</Product>
     <AssemblyTitle>Token Monitor for CC in Win</AssemblyTitle>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
   </PropertyGroup>
 
 </Project>
