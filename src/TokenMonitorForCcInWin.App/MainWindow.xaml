@@ -99,7 +99,7 @@
         <StackPanel>
 
             <!-- Header with two rows: row 1 has status dot + title + close button,
-                 row 2 has version and active session count. This way the longer title or the
+                 row 2 has version, active session count and history button. This way the longer title or the
                  session text no longer collides with the close button. -->
             <Grid>
                 <Grid.RowDefinitions>
@@ -127,34 +127,7 @@
                            TextTrimming="CharacterEllipsis" ToolTip="{loc:T App.Title}"
                            Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
                 <StackPanel Grid.Row="0" Grid.Column="2" Orientation="Horizontal"
-                            HorizontalAlignment="Right" VerticalAlignment="Top" Margin="4,0,0,0">
-                    <!-- History: switches between the overview and the session history -->
-                    <ToggleButton Command="{Binding History.ToggleCommand}"
-                                  IsChecked="{Binding History.IsVisible, Mode=OneWay}"
-                                  Width="18" Height="18" Padding="0" Margin="0,0,2,0" Cursor="Hand"
-                                  ToolTip="{loc:T Main.Tooltip.History}"
-                                  AutomationProperties.Name="{loc:T Main.Tooltip.History}">
-                        <ToggleButton.Template>
-                            <ControlTemplate TargetType="ToggleButton">
-                                <Border Background="Transparent">
-                                    <TextBlock x:Name="HistoryGlyph" Text="&#xE81C;"
-                                               FontFamily="Segoe MDL2 Assets" FontSize="11"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center"
-                                               Foreground="{DynamicResource TextSecondary}" />
-                                </Border>
-                                <ControlTemplate.Triggers>
-                                    <Trigger Property="IsChecked" Value="True">
-                                        <Setter TargetName="HistoryGlyph" Property="Foreground"
-                                                Value="{DynamicResource Accent}" />
-                                    </Trigger>
-                                    <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter TargetName="HistoryGlyph" Property="Foreground"
-                                                Value="{DynamicResource TextPrimary}" />
-                                    </Trigger>
-                                </ControlTemplate.Triggers>
-                            </ControlTemplate>
-                        </ToggleButton.Template>
-                    </ToggleButton>
+                            HorizontalAlignment="Right" VerticalAlignment="Top">
                     <!-- Pin: keeps the widget pinned (no hiding at the screen edge) without going through
                          the settings. Pinned = auto-hide off. -->
                     <ToggleButton x:Name="PinButton" Click="OnTogglePin"
@@ -205,6 +178,35 @@
                     <TextBlock Text="{Binding ActiveSessionText}" FontSize="10" Margin="8,0,0,0"
                                Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
                 </StackPanel>
+                <!-- History: switches between the overview and the session history.
+                     Sits in row 2, because a fourth icon in row 1 would cut off the title. -->
+                <ToggleButton Grid.Row="1" Grid.Column="2" HorizontalAlignment="Right"
+                              Command="{Binding History.ToggleCommand}"
+                              IsChecked="{Binding History.IsVisible, Mode=OneWay}"
+                              Width="18" Height="14" Padding="0" Cursor="Hand"
+                              ToolTip="{loc:T Main.Tooltip.History}"
+                              AutomationProperties.Name="{loc:T Main.Tooltip.History}">
+                    <ToggleButton.Template>
+                        <ControlTemplate TargetType="ToggleButton">
+                            <Border Background="Transparent">
+                                <TextBlock x:Name="HistoryGlyph" Text="&#xE81C;"
+                                           FontFamily="Segoe MDL2 Assets" FontSize="11"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource TextSecondary}" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="HistoryGlyph" Property="Foreground"
+                                            Value="{DynamicResource Accent}" />
+                                </Trigger>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="HistoryGlyph" Property="Foreground"
+                                            Value="{DynamicResource TextPrimary}" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </ToggleButton.Template>
+                </ToggleButton>
             </Grid>
 
             <!-- Overview and history share one cell. The overview is only hidden, not collapsed, so it keeps
