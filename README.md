@@ -2,7 +2,7 @@
 
 [![Release](https://img.shields.io/github/v/release/Ashikaga1974/Token_Monitor_For_Win)](../../releases)
 [![Build](https://img.shields.io/github/actions/workflow/status/Ashikaga1974/Token_Monitor_For_Win/build.yml?branch=main)](../../actions/workflows/build.yml)
-![Stack](https://img.shields.io/badge/Stack-.NET%208%20%2B%20WPF-blue)
+![Stack](https://img.shields.io/badge/Stack-.NET%2010%20%2B%20WPF-blue)
 ![Platform](https://img.shields.io/badge/Platform-Windows-lightgrey)
 ![License](https://img.shields.io/badge/License-MIT-green)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/buellsunited)
@@ -16,6 +16,24 @@ Native C#/WPF port of the KDE Plasma widget
 [Token_Monitor_for_CC](https://github.com/Ashikaga1974/Token_Monitor_for_CC). The
 calculation logic (burn rate, budget pace, projection) comes from its Python
 backend.
+
+## Contents
+
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [How it works](#how-it-works)
+  - [Privacy](#privacy)
+- [Usage](#usage)
+- [Languages](#languages)
+  - [Add your own language](#add-your-own-language)
+- [Requirements](#requirements)
+- [Download](#download)
+- [Build & Run](#build--run)
+- [Project Structure](#project-structure)
+- [Tests](#tests)
+- [Contributing](#contributing)
+- [License](#license)
+- [Support](#support)
 
 ## Features
 
