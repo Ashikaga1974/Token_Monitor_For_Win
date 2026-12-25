@@ -168,6 +168,7 @@
                                           IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" />
                             <ContentPresenter Content="{TemplateBinding SelectionBoxItem}"
                                               ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
                                               Margin="10,0,24,0" VerticalAlignment="Center"
                                               IsHitTestVisible="False" />
                             <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True"
