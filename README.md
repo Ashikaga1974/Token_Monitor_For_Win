@@ -23,6 +23,8 @@ backend.
 - **Burn charts** showing actual usage against the budget pace and a projection;
   the weekly chart switches between 7h / 24h / 7d / 1M
 - **"Exhausted before reset" alarm** when the current pace hits the limit early
+- **Session history**: a week grid of past 5-hour sessions with peak usage, share
+  of the weekly limit, key figures and a detail curve per session
 - **Notifications** (tray balloon) at configurable usage thresholds
 - **Current model** and number of running Claude Code instances in the header
 - **Auto-hide** to the right screen edge, revealed by touching the edge; the
@@ -55,6 +57,9 @@ backend.
   transcripts are ignored), with `model` in `settings.json` as fallback.
 - History is stored in SQLite at `%LOCALAPPDATA%\TokenMonitorForCcInWin\history.db`,
   settings in `%LOCALAPPDATA%\TokenMonitorForCcInWin\widget-settings.json`.
+  Snapshots are kept for 60 days.
+- The session history is derived from these snapshots. Usage from times when the
+  widget was not running is not included.
 - `CLAUDE_CONFIG_DIR` is honored if you keep the Claude Code config elsewhere.
 
 ### Privacy
@@ -71,6 +76,10 @@ its own files.
   position is not restored on the next start, on purpose.
 - The **gear** in the header opens the settings, a second click closes them
   again. The tray menu opens them as well.
+- The **clock** in the header switches between the overview and the session
+  history. Click a session for its usage curve, click it again to close it.
+  "At limit" counts sessions that reached the highest active notification
+  threshold (95% if none is active).
 - The **pin** keeps the widget in place: pinned means auto-hide is off.
 - The **version** below the title opens the About dialog with version,
   manufacturer, website and license.

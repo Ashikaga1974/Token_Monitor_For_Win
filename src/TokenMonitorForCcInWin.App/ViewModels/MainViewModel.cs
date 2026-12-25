@@ -35,7 +35,11 @@ public sealed class MainViewModel : ObservableObject
     /// <summary>
     /// Creates the view model and sets up the refresh timer.
     /// </summary>
-    public MainViewModel(StatsService statsService, WidgetSettings settings, NotificationThresholdEvaluator notificationEvaluator)
+    public MainViewModel(
+        StatsService statsService,
+        WidgetSettings settings,
+        NotificationThresholdEvaluator notificationEvaluator,
+        DayOfWeek firstDayOfWeek)
     {
         _statsService = statsService;
         _settings = settings;
@@ -43,6 +47,7 @@ public sealed class MainViewModel : ObservableObject
 
         Session = new LimitViewModel("Limit.Session.Title", fixedSeparatorCount: 5);
         Weekly = new LimitViewModel("Limit.Weekly.Title", supportsTimeframes: true);
+        History = new HistoryViewModel(statsService.GetSessionHistory, settings, firstDayOfWeek);
         RefreshCommand = new AsyncRelayCommand(() => RefreshAsync(force: true));
 
         _timer = new DispatcherTimer
@@ -65,6 +70,7 @@ public sealed class MainViewModel : ObservableObject
 
         Session.RefreshLocalizedTexts();
         Weekly.RefreshLocalizedTexts();
+        History.RefreshLocalizedTexts();
 
         if (_lastStats is not null)
         {
@@ -90,6 +96,11 @@ public sealed class MainViewModel : ObservableObject
     /// Metrics of the weekly limit.
     /// </summary>
     public LimitViewModel Weekly { get; }
+
+    /// <summary>
+    /// Session history, shown instead of the overview.
+    /// </summary>
+    public HistoryViewModel History { get; }
 
     /// <summary>
     /// Command for a manual, forced refresh.
@@ -190,6 +201,7 @@ public sealed class MainViewModel : ObservableObject
         {
             UsageStats stats = await Task.Run(() => _statsService.RefreshAndComputeAsync(force)).ConfigureAwait(true);
             ApplyStats(stats);
+            await History.ReloadIfVisibleAsync().ConfigureAwait(true);
         }
         catch (FileNotFoundException)
         {

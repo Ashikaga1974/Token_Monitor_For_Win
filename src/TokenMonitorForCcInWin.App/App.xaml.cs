@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Globalization;
 using System.Net.Http;
 using System.Windows;
 using TokenMonitorForCcInWin.App.Configuration;
@@ -47,6 +48,9 @@ public partial class App : Application
         _settingsStore = new WidgetSettingsStore();
         _settings = _settingsStore.Load();
 
+        // Read before the language is applied: that replaces CurrentCulture and with it the regional setting
+        DayOfWeek firstDayOfWeek = CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek;
+
         // Load language catalogs before creating view models/windows so {loc:T} bindings resolve right away
         LocalizationManager.Instance.Initialize(_settings.Language);
 
@@ -64,11 +68,11 @@ public partial class App : Application
         var store = new SqliteSnapshotStore();
         var processDetector = new WmiClaudeProcessDetector();
         var statsService = new StatsService(store, usageClient, processDetector);
-        // The DB holds at most 31 days of snapshots, so this takes milliseconds and can run synchronously
+        // The DB holds at most 60 days of snapshots, so this takes milliseconds and can run synchronously
         statsService.CompactHistory();
         var notificationEvaluator = new NotificationThresholdEvaluator();
 
-        _viewModel = new MainViewModel(statsService, _settings, notificationEvaluator);
+        _viewModel = new MainViewModel(statsService, _settings, notificationEvaluator, firstDayOfWeek);
         _window = new MainWindow(_viewModel, _settings, _settingsStore, ToggleSettings, SetAutoHide, ShowAbout);
         _window.Show();
 

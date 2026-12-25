@@ -18,6 +18,12 @@ public interface ISnapshotStore
     IReadOnlyList<SnapshotRecord> GetSnapshotsSince(DateTimeOffset since);
 
     /// <summary>
+    /// Returns the limit values of all snapshots that belong to a 5-hour window, sorted ascending.
+    /// Sonnet values and <see cref="SnapshotRecord.RawResponse"/> are not loaded.
+    /// </summary>
+    IReadOnlyList<SnapshotRecord> GetSessionSnapshots();
+
+    /// <summary>
     /// Returns the newest stored snapshot, or null if none exists.
     /// </summary>
     SnapshotRecord? GetLatestSnapshot();

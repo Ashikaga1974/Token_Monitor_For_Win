@@ -138,6 +138,34 @@ public sealed class SqliteSnapshotStore : ISnapshotStore
     }
 
     /// <inheritdoc />
+    public IReadOnlyList<SnapshotRecord> GetSessionSnapshots()
+    {
+        using SqliteConnection connection = OpenConnection();
+        using SqliteCommand command = connection.CreateCommand();
+        // raw_response is left out on purpose: that column makes up most of the database size
+        command.CommandText = """
+            SELECT timestamp, five_hour_utilization, five_hour_resets_at,
+                   seven_day_all_utilization, seven_day_all_resets_at
+            FROM usage_snapshots
+            WHERE five_hour_utilization IS NOT NULL AND five_hour_resets_at IS NOT NULL
+            ORDER BY timestamp ASC
+            """;
+
+        var results = new List<SnapshotRecord>();
+        using SqliteDataReader reader = command.ExecuteReader();
+        while (reader.Read())
+        {
+            SnapshotRecord? record = ReadSessionRecord(reader);
+            if (record is not null)
+            {
+                results.Add(record);
+            }
+        }
+
+        return results;
+    }
+
+    /// <inheritdoc />
     public SnapshotRecord? GetLatestSnapshot()
     {
         using SqliteConnection connection = OpenConnection();
@@ -213,6 +241,29 @@ public sealed class SqliteSnapshotStore : ISnapshotStore
                 SevenDaySonnetUtilization = GetNullableDouble(reader, "seven_day_sonnet_utilization"),
                 SevenDaySonnetResetsAt = GetNullableTime(reader, "seven_day_sonnet_resets_at"),
                 RawResponse = GetNullableString(reader, "raw_response"),
+            };
+        }
+        catch (FormatException)
+        {
+            // Damaged timestamp -> skip the record
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Builds a snapshot from a row of the session query. Returns null on parse errors.
+    /// </summary>
+    private static SnapshotRecord? ReadSessionRecord(SqliteDataReader reader)
+    {
+        try
+        {
+            return new SnapshotRecord
+            {
+                Timestamp = ParseTime(reader.GetString(reader.GetOrdinal("timestamp"))),
+                FiveHourUtilization = GetNullableDouble(reader, "five_hour_utilization"),
+                FiveHourResetsAt = GetNullableTime(reader, "five_hour_resets_at"),
+                SevenDayAllUtilization = GetNullableDouble(reader, "seven_day_all_utilization"),
+                SevenDayAllResetsAt = GetNullableTime(reader, "seven_day_all_resets_at"),
             };
         }
         catch (FormatException)

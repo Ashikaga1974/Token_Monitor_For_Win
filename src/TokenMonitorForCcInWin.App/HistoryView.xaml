@@ -1,0 +1,273 @@
+<UserControl x:Class="TokenMonitorForCcInWin.App.HistoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="clr-namespace:TokenMonitorForCcInWin.App.Controls"
+             xmlns:loc="clr-namespace:TokenMonitorForCcInWin.App.Localization">
+
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+
+        <Style x:Key="SmallText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="9" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+        </Style>
+
+        <!-- Key figures and legend make room for the curve while a session is selected -->
+        <Style x:Key="HiddenWithDetail" TargetType="FrameworkElement">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding HasDetail}" Value="True">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="GridLine" TargetType="Rectangle">
+            <Setter Property="Width" Value="1" />
+            <Setter Property="Fill" Value="{DynamicResource CardBorder}" />
+        </Style>
+
+        <Style x:Key="WeekButton" TargetType="Button">
+            <Setter Property="Width" Value="22" />
+            <Setter Property="Height" Value="18" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets" />
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.35" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- A session in the week grid: two lines of text above a usage strip -->
+        <Style x:Key="SessionBlock" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border Background="{DynamicResource ControlBackground}" CornerRadius="3" />
+                            <Border x:Name="Outline" CornerRadius="3" BorderThickness="1" Opacity="0.25"
+                                    BorderBrush="{DynamicResource TextPrimary}" />
+                            <DockPanel Margin="2,1,2,2">
+                                <Grid DockPanel.Dock="Bottom" Height="4">
+                                    <!-- Track below the strip, so the share of 100 % can be read -->
+                                    <Rectangle RadiusX="2" RadiusY="2" Opacity="0.18"
+                                               Fill="{DynamicResource TextPrimary}" />
+                                    <ctrl:LanePanel>
+                                        <Rectangle x:Name="Usage" RadiusX="2" RadiusY="2" Fill="#3DD68C"
+                                                   ctrl:LanePanel.Extent="{Binding Segment.Fill}" />
+                                    </ctrl:LanePanel>
+                                </Grid>
+                                <StackPanel x:Name="Texts" Margin="1,0,0,0" VerticalAlignment="Center">
+                                    <!-- The number gets its space first. If it is tight, only the warning sign
+                                         is dropped; the red strip still shows the limit. -->
+                                    <DockPanel HorizontalAlignment="Left">
+                                        <ctrl:FitOrHide DockPanel.Dock="Right">
+                                            <TextBlock Text="{Binding PeakText}" FontSize="8.5" FontWeight="Bold"
+                                                       LineHeight="9.5" LineStackingStrategy="BlockLineHeight"
+                                                       Foreground="{DynamicResource TextPrimary}" />
+                                        </ctrl:FitOrHide>
+                                        <ctrl:FitOrHide x:Name="Warning" Visibility="Collapsed">
+                                            <TextBlock Text="&#x26A0;" FontSize="7" Margin="0,0,1,0"
+                                                       LineHeight="9" LineStackingStrategy="BlockLineHeight"
+                                                       Foreground="{DynamicResource TextPrimary}" />
+                                        </ctrl:FitOrHide>
+                                    </DockPanel>
+                                    <ctrl:FitOrHide>
+                                        <TextBlock Text="{Binding WeeklyText}" FontSize="7.5"
+                                                   LineHeight="8.5" LineStackingStrategy="BlockLineHeight"
+                                                   Foreground="{DynamicResource TextPrimary}" />
+                                    </ctrl:FitOrHide>
+                                </StackPanel>
+                            </DockPanel>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding Segment.IsMain}" Value="False">
+                                <Setter TargetName="Texts" Property="Visibility" Value="Hidden" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsAtLimit}" Value="True">
+                                <Setter TargetName="Usage" Property="Fill" Value="#E0574B" />
+                                <Setter TargetName="Warning" Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Outline" Property="Opacity" Value="0.6" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Outline" Property="Opacity" Value="1" />
+                                <Setter TargetName="Outline" Property="BorderThickness" Value="2" />
+                            </Trigger>
+                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                <Setter TargetName="Outline" Property="Opacity" Value="1" />
+                                <Setter TargetName="Outline" Property="BorderThickness" Value="2" />
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <DataTemplate x:Key="DayRow">
+            <Grid MinHeight="28">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="DayLabel" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Label}" Style="{StaticResource SmallText}" Margin="0,0,4,0"
+                           Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
+                <ItemsControl Grid.Column="1" ItemsSource="{Binding Blocks}" Focusable="False">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <ctrl:LanePanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemContainerStyle>
+                        <Style TargetType="ContentPresenter">
+                            <Setter Property="ctrl:LanePanel.Offset" Value="{Binding Segment.Offset}" />
+                            <Setter Property="ctrl:LanePanel.Extent" Value="{Binding Segment.Extent}" />
+                        </Style>
+                    </ItemsControl.ItemContainerStyle>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <!-- 1px on each side keeps adjacent windows apart -->
+                            <Button Style="{StaticResource SessionBlock}" Margin="1,2"
+                                    Command="{Binding SelectCommand}" ToolTip="{Binding Description}"
+                                    AutomationProperties.Name="{Binding Description}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="{loc:T History.LoadFailed}" FontSize="10" FontWeight="SemiBold"
+                   Foreground="#E0574B" TextWrapping="Wrap" Margin="0,0,0,6"
+                   Visibility="{Binding HasLoadError, Converter={StaticResource BoolToVis}}" />
+
+        <DockPanel Visibility="{Binding IsLoaded, Converter={StaticResource BoolToVis}}">
+
+            <!-- Week navigation -->
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                <Button DockPanel.Dock="Left" Content="&#xE76B;" Style="{StaticResource WeekButton}"
+                        Command="{Binding PreviousWeekCommand}" ToolTip="{loc:T History.PreviousWeek}"
+                        AutomationProperties.Name="{loc:T History.PreviousWeek}" />
+                <Button DockPanel.Dock="Right" Content="&#xE76C;" Style="{StaticResource WeekButton}"
+                        Command="{Binding NextWeekCommand}" ToolTip="{loc:T History.NextWeek}"
+                        AutomationProperties.Name="{loc:T History.NextWeek}" />
+                <TextBlock Text="{Binding WeekText}" FontSize="11" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimary}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </DockPanel>
+
+            <!-- Key figures of the week -->
+            <UniformGrid DockPanel.Dock="Top" Rows="1" Margin="0,0,0,6" Style="{StaticResource HiddenWithDetail}">
+                <StackPanel>
+                    <TextBlock Text="{Binding SessionCountText}" FontSize="14" FontWeight="Bold"
+                               Foreground="{DynamicResource TextPrimary}" />
+                    <TextBlock Text="{loc:T History.Sessions}" Style="{StaticResource SmallText}" TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Text="{Binding AveragePeakText}" FontSize="14" FontWeight="Bold"
+                               Foreground="{DynamicResource TextPrimary}" />
+                    <TextBlock Text="{loc:T History.AveragePeak}" Style="{StaticResource SmallText}" TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Text="{Binding AtLimitCountText}" FontSize="14" FontWeight="Bold"
+                               Foreground="{DynamicResource TextPrimary}" />
+                    <TextBlock Text="{Binding AtLimitLabel}" Style="{StaticResource SmallText}" TextWrapping="Wrap" />
+                </StackPanel>
+            </UniformGrid>
+
+            <!-- Usage curve of the selected session -->
+            <StackPanel DockPanel.Dock="Bottom" Margin="0,6,0,0"
+                        Visibility="{Binding HasDetail, Converter={StaticResource BoolToVis}}">
+                <DockPanel Margin="0,0,0,3">
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding Detail.Summary}" FontSize="10" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextPrimary}" Margin="6,0,0,0" />
+                    <TextBlock Text="{Binding Detail.Title}" FontSize="10" FontWeight="SemiBold"
+                               TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPrimary}" />
+                </DockPanel>
+                <Border CornerRadius="6" Background="{DynamicResource ChartBackground}" Height="70" Padding="4">
+                    <ctrl:BurnChart Series="{Binding Detail.Chart}"
+                                    Severity="{Binding Detail.Severity}"
+                                    ShowPaceLine="True" SeparatorCount="5"
+                                    StartLabel="{Binding Detail.StartLabel}"
+                                    EndLabel="{Binding Detail.EndLabel}"
+                                    LineBrush="#5AC8FA" FillBrush="#2A5AC8FA" />
+                </Border>
+            </StackPanel>
+
+            <TextBlock DockPanel.Dock="Bottom" Text="{loc:T History.Legend}" TextWrapping="Wrap" Margin="0,3,0,0">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource SmallText}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasDetail}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+            <TextBlock DockPanel.Dock="Bottom" Text="{loc:T History.Empty}" TextWrapping="Wrap" Margin="0,3,0,0">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource SmallText}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasSessions}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+
+            <!-- Week grid: one row per day, 0h to 24h from left to right -->
+            <Grid Grid.IsSharedSizeScope="True">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="DayLabel" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <ctrl:LanePanel Grid.Column="1">
+                    <Rectangle Style="{StaticResource GridLine}" />
+                    <Rectangle Style="{StaticResource GridLine}" ctrl:LanePanel.Offset="0.25" />
+                    <Rectangle Style="{StaticResource GridLine}" ctrl:LanePanel.Offset="0.5" />
+                    <Rectangle Style="{StaticResource GridLine}" ctrl:LanePanel.Offset="0.75" />
+                    <Rectangle Style="{StaticResource GridLine}" ctrl:LanePanel.Offset="1" />
+                </ctrl:LanePanel>
+
+                <ItemsControl Grid.ColumnSpan="2" ItemsSource="{Binding Days}" Focusable="False"
+                              ItemTemplate="{StaticResource DayRow}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="1" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+
+                <ctrl:LanePanel Grid.Row="1" Grid.Column="1" Margin="0,2,0,0">
+                    <TextBlock Text="0h" Style="{StaticResource SmallText}" />
+                    <TextBlock Text="6h" Style="{StaticResource SmallText}" ctrl:LanePanel.Offset="0.25" />
+                    <TextBlock Text="12h" Style="{StaticResource SmallText}" ctrl:LanePanel.Offset="0.5" />
+                    <TextBlock Text="18h" Style="{StaticResource SmallText}" ctrl:LanePanel.Offset="0.75" />
+                    <TextBlock Text="24h" Style="{StaticResource SmallText}" ctrl:LanePanel.Offset="1" />
+                </ctrl:LanePanel>
+            </Grid>
+        </DockPanel>
+    </DockPanel>
+</UserControl>

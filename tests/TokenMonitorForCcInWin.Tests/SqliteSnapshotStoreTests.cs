@@ -50,6 +50,29 @@ public class SqliteSnapshotStoreTests : IDisposable
     }
 
     [Fact]
+    public void GetSessionSnapshots_IgnoresSnapshotsWithoutReset()
+    {
+        var store = new SqliteSnapshotStore(_dbPath);
+        var timestamp = new DateTimeOffset(2026, 10, 10, 12, 0, 0, TimeSpan.Zero);
+        store.InsertSnapshot(new SnapshotRecord { Timestamp = timestamp, FiveHourUtilization = 0.1 });
+        store.InsertSnapshot(new SnapshotRecord
+        {
+            Timestamp = timestamp.AddMinutes(5),
+            FiveHourUtilization = 0.42,
+            FiveHourResetsAt = timestamp.AddHours(3),
+            SevenDayAllUtilization = 0.17,
+            SevenDayAllResetsAt = timestamp.AddDays(5),
+        });
+
+        SnapshotRecord record = Assert.Single(store.GetSessionSnapshots());
+
+        Assert.Equal(0.42, record.FiveHourUtilization);
+        Assert.Equal(timestamp.AddHours(3), record.FiveHourResetsAt);
+        Assert.Equal(0.17, record.SevenDayAllUtilization);
+        Assert.Equal(timestamp.AddDays(5), record.SevenDayAllResetsAt);
+    }
+
+    [Fact]
     public void InsertSnapshot_SkipsNegligibleChangeWithin60Seconds()
     {
         var store = new SqliteSnapshotStore(_dbPath);
