@@ -4,7 +4,7 @@ Thanks for your interest in improving Token Monitor for CC in Win!
 
 ## Getting started
 
-1. Install the **.NET 8 SDK** (Windows, WPF).
+1. Install the **.NET 10 SDK** (Windows, WPF).
 2. Build and run:
    ```powershell
    dotnet build Token_Monitor_for_CC_in_Win.slnx -c Debug
